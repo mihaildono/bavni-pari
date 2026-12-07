@@ -2,3 +2,4 @@ yfinance==1.8.0
 pandas==3.1.2
 numpy==2.5.5
 tabulate==0.10.0
+alpaca-py==0.45.0

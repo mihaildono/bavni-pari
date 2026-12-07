@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The bot — Bavni Pari</title>
+    <meta name="description"
+        content="A paper-money trading bot that buys the undervalued stocks Bavni Pari finds. See what it holds, every trade, and how it's doing against the S&P 500." />
+    <meta name="theme-color" content="#E3E9DD" />
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23ECF0E7'/><circle cx='16' cy='16' r='11' fill='none' stroke='%232E6A4F' stroke-width='2'/><circle cx='16' cy='16' r='6' fill='none' stroke='%232E6A4F' stroke-width='2'/><circle cx='16' cy='16' r='2' fill='%231B2A24'/></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap" />
+    <link rel="stylesheet" href="../style.css?v=5">
+</head>
+
+<body class="bot">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="mast">
+        <a class="wordmark" href="../" aria-label="Bavni Pari home">
+            <span class="wm-latin">Bavni Pari</span>
+            <span class="wm-cyr" lang="bg">Бавни пари</span>
+        </a>
+        <nav class="mast-nav" aria-label="Main">
+            <a href="../#picks">The picks</a>
+            <a href="./" aria-current="page">The bot</a>
+            <a href="#rules">How the bot trades</a>
+        </nav>
+    </header>
+
+    <main id="main">
+        <p class="late" id="late" role="status" hidden></p>
+
+        <!-- ── Certificate: how the bot is doing ──────────────────────── -->
+        <section class="cert" aria-labelledby="headline">
+            <svg class="rosette" id="rosette" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+            <div class="cert-text">
+                <h1 id="headline">A bot that buys what the screen finds.</h1>
+                <p class="lede" id="lede">It trades a demo account with paper money, buying the stocks on the main page
+                    and selling them when they reach fair value. Here's what it owns and how it's doing.</p>
+            </div>
+
+            <dl class="tally" id="tally" hidden></dl>
+
+            <figure class="curve" id="curve" hidden>
+                <figcaption class="gap-key">
+                    <span><i class="k-bot"></i>The bot's account</span>
+                    <span><i class="k-spy"></i>The same money in the S&amp;P 500</span>
+                </figcaption>
+                <svg id="curve-svg" role="img" aria-labelledby="curve-desc" preserveAspectRatio="none"></svg>
+                <p class="sr" id="curve-desc"></p>
+                <div class="curve-axis" id="curve-axis"></div>
+            </figure>
+        </section>
+
+        <!-- ── Holdings and trades ────────────────────────────────────── -->
+        <div class="ledger">
+            <section class="tier tier-safe" id="holdings" aria-labelledby="holdings-h">
+                <header class="tier-head">
+                    <h2 id="holdings-h">What it owns<span class="count" id="holdings-count">0</span></h2>
+                    <p>Each stock's share of the account, next to the share the bot is aiming for. Bigger discounts
+                        get bigger shares.</p>
+                </header>
+                <div id="holdings-body"></div>
+            </section>
+
+            <section class="tier tier-rest" id="trades" aria-labelledby="trades-h">
+                <header class="tier-head">
+                    <h2 id="trades-h">Latest trades<span class="count" id="trades-count">0</span></h2>
+                    <p id="trades-desc">The 30 most recent, newest first, with the reason for each one.</p>
+                </header>
+                <div id="trades-body"></div>
+            </section>
+        </div>
+
+        <p class="refresh" id="refresh"></p>
+
+        <!-- ── Rules ──────────────────────────────────────────────────── -->
+        <section class="method" id="rules" aria-labelledby="rules-title">
+            <h2 id="rules-title">How the bot trades</h2>
+            <p class="method-lede">It follows the main page and nothing else: no news, no predictions, no day trading.
+                The account holds paper money in an <a class="on-band" href="https://alpaca.markets/"
+                    target="_blank" rel="noopener noreferrer">Alpaca</a> demo account, so no real money is at
+                risk.</p>
+
+            <div class="method-grid rules-grid" id="rules-grid"></div>
+
+            <div class="fine">
+                <h3>Things to know</h3>
+                <ul>
+                    <li>This is an experiment with paper money, not advice. Past results, real or simulated, don't
+                        predict future ones.</li>
+                    <li>Demo accounts fill orders at market prices but ignore some real-world costs and limits, so
+                        real trading would do a little worse.</li>
+                    <li>The bot trades at most once a day, using the previous evening's prices. If the price moves a
+                        lot overnight, it still follows the plan from the evening scan.</li>
+                    <li>The S&amp;P 500 line shows what the same starting money would be worth in an index fund
+                        (SPY), the simplest thing to beat.</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <footer class="foot">
+        <p>Bavni Pari is a free value-investing screen, not financial advice. The bot trades paper money only.</p>
+        <p>Made by <a href="https://www.technotavern.com/">Techno Tavern</a>. The code is <a
+                href="https://github.com/mihaildono/bavni-pari">on GitHub</a>.</p>
+    </footer>
+
+    <script>
+        const TRADE_RUN = { hourUTC: 15, minuteUTC: 30, days: [1, 2, 3, 4, 5] };   // .github/workflows/trade.yml
+        const DEFAULT_RULES = { buy_mos: 0.3, sell_mos: 0.1, max_weight: 0.2, cash_buffer: 0.05, rebalance_band: 0.25 };
+
+        const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const NA = '<span class="na">–</span>';
+        const usd = (v, d = 2) => v == null ? null : (v < 0 ? '−$' : '$') + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+        const signedUsd = v => v == null ? null : `<span class="${v >= 0 ? 'pos' : 'neg'}">${v > 0 ? '+' : ''}${usd(v)}</span>`;
+        const signedPct = (v, d = 1) => v == null ? null : `<span class="${v >= 0 ? 'pos' : 'neg'}">${v > 0 ? '+' : ''}${v.toFixed(d)}%</span>`;
+        const pct = x => Math.round(x * 100) + '%';
+        const day = d => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+        const dayTime = d => new Date(d).toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+        const shares = q => q >= 100 ? q.toFixed(0) : q >= 1 ? q.toFixed(2).replace(/\.?0+$/, '') : q.toFixed(4);
+
+        function nextRun(after, run) {
+            const d = new Date(Date.UTC(after.getUTCFullYear(), after.getUTCMonth(), after.getUTCDate(), run.hourUTC, run.minuteUTC));
+            while (d <= after || !run.days.includes(d.getUTCDay())) d.setUTCDate(d.getUTCDate() + 1);
+            return d;
+        }
+
+        function drawRosette() {
+            const gcd = (a, b) => b ? gcd(b, a % b) : a;
+            let paths = '';
+            [[90, 21, 34], [68, 16, 26], [46, 11, 18]].forEach(([R, r, d]) => {
+                const pts = [], end = Math.PI * 2 * r / gcd(R, r);
+                for (let t = 0; t <= end + 0.01; t += 0.03) {
+                    pts.push(((R - r) * Math.cos(t) + d * Math.cos((R - r) / r * t)).toFixed(1) + ' ' +
+                        ((R - r) * Math.sin(t) - d * Math.sin((R - r) / r * t)).toFixed(1));
+                }
+                paths += `<path d="M${pts.join('L')}Z" />`;
+            });
+            document.getElementById('rosette').innerHTML = paths;
+        }
+
+        // ── Headline and tally ──────────────────────────────────────────────
+        function renderTop(P) {
+            const a = P.account, h = document.getElementById('headline'), lede = document.getElementById('lede');
+            const next = nextRun(new Date(), TRADE_RUN);
+            if (!a.start_date) {
+                h.textContent = 'The bot hasn\'t made its first trade yet.';
+                lede.innerHTML = `It has ${usd(a.equity, 0)} in paper money and will buy the stocks on the <a href="../#picks">main page</a> on the next US trading day, ${dayTime(next)} your time.`;
+                return;
+            }
+            const up = a.pl >= 0;
+            h.textContent = `The bot has ${usd(a.equity, 0)}, ${up ? 'up' : 'down'} ${Math.abs(a.pl_pct).toFixed(1)}% since it started on ${day(a.start_date)}.`;
+            const spy = a.spy_pl_pct;
+            lede.innerHTML = spy == null
+                ? `It started with ${usd(a.start_equity, 0)} of paper money.`
+                : `The same ${usd(a.start_equity, 0)} in the S&amp;P 500 would be ${spy >= 0 ? 'up' : 'down'} ${Math.abs(spy).toFixed(1)}%, so the bot is ` +
+                (Math.abs(a.pl_pct - spy) < 0.05 ? 'level with the index.' : `${Math.abs(a.pl_pct - spy).toFixed(1)} points ${a.pl_pct > spy ? 'ahead of' : 'behind'} the index.`);
+
+            const invested = a.equity - a.cash;
+            const tally = document.getElementById('tally');
+            tally.innerHTML = [
+                ['Account value', usd(a.equity, 0)],
+                ['Gain or loss', signedUsd(a.pl)],
+                ['Invested in stocks', `${usd(invested, 0)} <span class="muted">(${pct(invested / a.equity)})</span>`],
+                ['Cash', usd(a.cash, 0)],
+            ].map(([l, v]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('');
+            tally.hidden = false;
+        }
+
+        // ── Equity curve vs S&P 500 ─────────────────────────────────────────
+        function renderCurve(P) {
+            const H = P.history.filter(p => p.equity);
+            if (!P.account.start_date || H.length < 2) return;
+            const W = 1000, HT = 220, pad = 8;
+            const vals = H.flatMap(p => [p.equity, p.spy].filter(v => v != null));
+            let lo = Math.min(...vals, P.account.start_equity), hi = Math.max(...vals, P.account.start_equity);
+            const span = Math.max(hi - lo, P.account.start_equity * 0.01);
+            lo -= span * 0.12; hi += span * 0.12;
+            const x = i => (i / (H.length - 1)) * W;
+            const y = v => pad + (1 - (v - lo) / (hi - lo)) * (HT - 2 * pad);
+            const line = key => H.map((p, i) => p[key] == null ? null : `${x(i).toFixed(1)},${y(p[key]).toFixed(1)}`).filter(Boolean).join(' ');
+            const base = y(P.account.start_equity);
+            const svg = document.getElementById('curve-svg');
+            svg.setAttribute('viewBox', `0 0 ${W} ${HT}`);
+            svg.innerHTML = `
+                <line class="c-base" x1="0" x2="${W}" y1="${base}" y2="${base}" />
+                ${H.some(p => p.spy != null) ? `<polyline class="c-spy" points="${line('spy')}" />` : ''}
+                <polyline class="c-bot" points="${line('equity')}" />
+                <circle class="c-dot" cx="${x(H.length - 1)}" cy="${y(H[H.length - 1].equity)}" r="5" />`;
+            document.getElementById('curve-desc').textContent =
+                `Account value from ${usd(H[0].equity, 0)} on ${day(H[0].date)} to ${usd(H[H.length - 1].equity, 0)} on ${day(H[H.length - 1].date)}.`;
+            document.getElementById('curve-axis').innerHTML =
+                `<span>${day(H[0].date)}</span><span>Starting money, ${usd(P.account.start_equity, 0)}</span><span>${day(H[H.length - 1].date)}</span>`;
+            document.getElementById('curve').hidden = false;
+        }
+
+        // ── Holdings ────────────────────────────────────────────────────────
+        const STATUS = {
+            pick: ['Buying', 'ok', 'Still on the undervalued list; the bot keeps it near its target share.'],
+            hold: ['Holding', 'hold', 'No longer cheap enough to buy more, not yet close enough to fair value to sell.'],
+            selling: ['Selling', 'warn', 'Reached fair value, failed a safety check or left the screen. Sold on the next run.'],
+        };
+
+        function renderHoldings(P) {
+            const rows = P.positions;
+            document.getElementById('holdings-count').textContent = rows.length;
+            const el = document.getElementById('holdings-body');
+            if (!rows.length) {
+                el.innerHTML = `<p class="empty">${P.account.start_date ? 'The bot holds only cash right now: nothing on the main page is cheap enough.' : 'Nothing yet. The first purchases happen on the next US trading day.'}</p>`;
+                return;
+            }
+            const maxW = Math.max(...rows.map(r => Math.max(r.weight, r.target_weight || 0)), 20);
+            const body = rows.map(r => {
+                const [label, cls, tip] = STATUS[r.status] || [r.status, '', ''];
+                const tgt = r.target_weight == null ? '' : `<span class="w-target" style="left:${(r.target_weight / maxW * 100).toFixed(1)}%" title="Target ${r.target_weight.toFixed(1)}%"></span>`;
+                return `<tr>
+                  <td class="company"><span class="co-line"><b class="sym">${esc(r.symbol)}</b><span class="badge ${cls}" title="${tip}">${label}</span></span><span class="co-name">${esc(r.name)}</span></td>
+                  <td class="num">${shares(r.qty)}</td>
+                  <td class="num">${usd(r.avg_entry)}</td>
+                  <td class="num">${usd(r.price)}</td>
+                  <td class="num gstart"><b>${usd(r.value, 0)}</b></td>
+                  <td class="num">${signedUsd(r.pl)}</td>
+                  <td class="num">${signedPct(r.pl_pct)}</td>
+                  <td class="gstart weight-cell"><span class="w-track"><i style="width:${(r.weight / maxW * 100).toFixed(1)}%"></i>${tgt}</span><span class="w-num">${r.weight.toFixed(1)}%${r.target_weight != null ? ` <span class="muted">of ${r.target_weight.toFixed(1)}%</span>` : ''}</span></td>
+                  <td class="num gstart">${r.discount == null ? NA : r.discount < 0 ? `<span class="neg">${Math.round(-r.discount)}% above</span>` : Math.round(r.discount) + '% below'}</td>
+                </tr>`;
+            }).join('');
+            el.innerHTML = `<div class="table-wrap keep" role="region" aria-label="What the bot owns" tabindex="0"><table>
+                <thead><tr>
+                  <th scope="col">Company</th><th scope="col" class="r">Shares</th><th scope="col" class="r" title="Average price paid per share">Bought at</th>
+                  <th scope="col" class="r">Price now</th><th scope="col" class="r gstart">Value</th><th scope="col" class="r">Gain or loss</th><th scope="col" class="r"></th>
+                  <th scope="col" class="gstart" title="Share of the whole account; the mark is the bot's target">Share of account</th>
+                  <th scope="col" class="r gstart" title="How far the price is below our fair value today">Discount now</th>
+                </tr></thead><tbody>${body}</tbody></table></div>`;
+        }
+
+        // ── Trades ──────────────────────────────────────────────────────────
+        function renderTrades(P) {
+            const SHOWN = 30;
+            const all = [...P.trades].reverse();
+            const rows = all.slice(0, SHOWN);
+            document.getElementById('trades-count').textContent = rows.length;
+            document.getElementById('trades-desc').textContent = all.length > SHOWN
+                ? `The ${SHOWN} most recent of ${all.length} trades, newest first, with the reason for each one.`
+                : 'Newest first, with the reason for each one.';
+            const el = document.getElementById('trades-body');
+            if (!rows.length) {
+                el.innerHTML = '<p class="empty">No trades yet.</p>';
+                return;
+            }
+            const body = rows.map(t => `<tr>
+                <td>${new Date(t.time).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
+                <td class="company"><span class="co-line"><b class="sym">${esc(t.symbol)}</b></span><span class="co-name">${esc(t.name)}</span></td>
+                <td><span class="side ${t.side}">${t.side === 'buy' ? 'Bought' : 'Sold'}</span></td>
+                <td class="num">${usd(t.amount, 0)}</td>
+                <td class="num">${shares(t.qty)} at ${usd(t.price)}</td>
+                <td class="why">${esc(t.reason)}</td>
+              </tr>`).join('');
+            el.innerHTML = `<div class="table-wrap keep" role="region" aria-label="Latest trades" tabindex="0"><table>
+                <thead><tr><th scope="col">Date</th><th scope="col">Company</th><th scope="col">Trade</th>
+                <th scope="col" class="r">Amount</th><th scope="col" class="r">Shares</th><th scope="col">Why</th></tr></thead>
+                <tbody>${body}</tbody></table></div>`;
+        }
+
+        // ── Rules ───────────────────────────────────────────────────────────
+        function renderRules(P) {
+            const R = { ...DEFAULT_RULES, ...(P && P.rules) };
+            const next = nextRun(new Date(), TRADE_RUN);
+            document.getElementById('rules-grid').innerHTML = [
+                ['When it buys', `When a stock joins the undervalued and safe list on the main page: at least ${pct(R.buy_mos)} below fair value and passing all five safety checks. Cheap stocks with a warning are never bought.`],
+                ['How much it buys', `In proportion to the discount, so a stock ${pct(0.6)} below fair value gets about twice the money of one ${pct(0.3)} below. No stock gets more than ${pct(R.max_weight)} of the account, and ${pct(R.cash_buffer)} always stays in cash. With only a few picks the cap leaves the rest in cash rather than betting it all on one or two names.`],
+                ['When it sells', `All of a stock, when its discount falls below ${pct(R.sell_mos)}: the price has nearly reached fair value, which is the point of buying it. It also sells straight away if the company fails a safety check or drops out of the screen.`],
+                ['In between', `A stock whose discount sits between ${pct(R.sell_mos)} and ${pct(R.buy_mos)} is held but not topped up. Picks are resized only when they drift more than ${pct(R.rebalance_band)} from their target, so small price moves don't trigger trades.`],
+                ['When it runs', `Once every US trading day, about an hour after the market opens. That's ${new Date(next).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} your time; the next run is ${dayTime(next)}. It sells first to free up cash, then buys.`],
+            ].map(([t, d]) => `<div class="method-col"><h3>${t}</h3><p>${d}</p></div>`).join('');
+        }
+
+        // ── Refresh note ────────────────────────────────────────────────────
+        function renderRefresh(P) {
+            const last = P.last_run || {};
+            const next = nextRun(new Date(), TRADE_RUN);
+            const lastDue = nextRun(new Date(P.generated_at), TRADE_RUN);
+            const late = Date.now() - lastDue > 3 * 3600e3;
+            document.getElementById('refresh').innerHTML =
+                `Last run <time datetime="${P.generated_at}">${dayTime(P.generated_at)}</time>, your time. ${esc(last.note || '')} ` +
+                `Next run ${dayTime(next)}. The main page's prices it trades on were fetched ${dayTime(P.scan_generated_at)}.`;
+            if (late) {
+                const el = document.getElementById('late');
+                el.textContent = `The bot's last update was ${dayTime(P.generated_at)}. The run due ${dayTime(lastDue)} hasn't reported back yet.`;
+                el.hidden = false;
+            }
+        }
+
+        async function load() {
+            drawRosette();
+            let P = null;
+            try {
+                const res = await fetch(`../data/portfolio.json?t=${Date.now()}`);
+                if (res.ok) P = await res.json();
+            } catch { }
+            renderRules(P);
+            if (!P) {
+                const next = nextRun(new Date(), TRADE_RUN);
+                document.getElementById('headline').textContent = 'The bot hasn\'t reported in yet.';
+                document.getElementById('lede').innerHTML = `Its first run is ${dayTime(next)} your time. After that, this page shows what it bought, how much money it has and every trade it makes.`;
+                document.getElementById('holdings-body').innerHTML = '<p class="empty">Nothing yet.</p>';
+                document.getElementById('trades-body').innerHTML = '<p class="empty">No trades yet.</p>';
+                return;
+            }
+            renderTop(P);
+            renderCurve(P);
+            renderHoldings(P);
+            renderTrades(P);
+            renderRefresh(P);
+        }
+
+        load();
+    </script>
+</body>
+
+</html>

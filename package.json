@@ -3,6 +3,12 @@
   "private": true,
   "description": "Undervalued US stocks — value-investing screen published with GitHub Pages",
   "scripts": {
-    "start": "echo 'Bavni Pari → http://localhost:8000' && python3 -m http.server 8000 --bind 127.0.0.1 --directory site"
+    "start": "echo 'Bavni Pari → http://localhost:8000' && python3 -m http.server 8000 --bind 127.0.0.1 --directory site",
+    "setup": "python3 -m venv .venv && .venv/bin/pip install -q -r requirements.txt",
+    "scan": ".venv/bin/python screener/undervalued_stocks.py --output site/data/weekly.json",
+    "scan:quick": ".venv/bin/python screener/undervalued_stocks.py --quick --output site/data/daily.json",
+    "bot:plan": ".venv/bin/python trader/trade.py --simulate",
+    "bot:check": ".venv/bin/python trader/trade.py --snapshot-only",
+    "bot": ".venv/bin/python trader/trade.py"
   }
 }
