@@ -1,0 +1,75 @@
+name: Retry failed runs
+
+# Once an hour, look at the most recent run of every workflow on the default
+# branch (including GitHub's built-in "pages build and deployment"). If it
+# failed — e.g. Pages answered 500 — re-run its failed jobs, up to
+# MAX_ATTEMPTS attempts in total. Only the latest run of each workflow is
+# retried, so an old deploy can never overwrite a newer one.
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+  pages: write
+
+concurrency:
+  group: retry-failed-runs
+  cancel-in-progress: true
+
+jobs:
+  retry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Re-run latest failed runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+          SELF: ${{ github.workflow }}
+          MAX_ATTEMPTS: "3"
+          MIN_AGE_MIN: "10"     # give GitHub a moment before retrying
+          MAX_AGE_H: "48"       # don't resurrect old failures
+        run: |
+          set -uo pipefail
+          now=$(date -u +%s)
+          retried=0
+
+          gh api "repos/$REPO/actions/workflows?per_page=100" \
+            --jq '.workflows[] | select(.state == "active") | [.id, .name] | @tsv' |
+          while IFS=$'\t' read -r wf_id wf_name; do
+            [ "$wf_name" = "$SELF" ] && continue
+
+            run=$(gh api "repos/$REPO/actions/workflows/$wf_id/runs?branch=$BRANCH&per_page=1&exclude_pull_requests=true" \
+              --jq '.workflow_runs[0] // empty | [.id, .status, (.conclusion // ""), .run_attempt, .updated_at] | @tsv')
+            [ -z "$run" ] && continue
+            IFS=$'\t' read -r run_id status conclusion attempt updated <<< "$run"
+
+            [ "$status" = "completed" ] || continue
+            case "$conclusion" in failure|timed_out|startup_failure) ;; *) continue ;; esac
+
+            age_min=$(( (now - $(date -u -d "$updated" +%s)) / 60 ))
+            if [ "$age_min" -lt "$MIN_AGE_MIN" ] || [ "$age_min" -gt $((MAX_AGE_H * 60)) ]; then
+              echo "Skip $wf_name #$run_id: failed ${age_min} min ago"; continue
+            fi
+            if [ "$attempt" -ge "$MAX_ATTEMPTS" ]; then
+              echo "::warning::$wf_name #$run_id still failing after $attempt attempts — leaving it for a human"
+              continue
+            fi
+
+            echo "Re-running $wf_name #$run_id (attempt $attempt → $((attempt + 1)), $conclusion ${age_min} min ago)"
+            if gh run rerun "$run_id" --failed --repo "$REPO"; then
+              retried=$((retried + 1))
+            elif [ "$wf_name" = "pages build and deployment" ]; then
+              # Fallback for branch-based Pages: ask GitHub for a fresh build
+              echo "Re-run refused; requesting a new Pages build instead"
+              gh api -X POST "repos/$REPO/pages/builds" >/dev/null && retried=$((retried + 1)) \
+                || echo "::warning::Could not request a Pages build"
+            else
+              echo "::warning::Could not re-run $wf_name #$run_id"
+            fi
+          done
+          echo "Done."

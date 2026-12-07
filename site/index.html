@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bavni Pari — Undervalued US Stocks</title>
+    <meta name="description"
+        content="Solid US companies trading at least 30% below our estimate of what they're worth. Prices updated every US trading day." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Bavni Pari — Undervalued US Stocks" />
+    <meta property="og:description"
+        content="Solid US companies trading at least 30% below our estimate of what they're worth." />
+    <meta name="theme-color" content="#ECF0E7" />
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23ECF0E7'/><circle cx='16' cy='16' r='11' fill='none' stroke='%232E6A4F' stroke-width='2'/><circle cx='16' cy='16' r='6' fill='none' stroke='%232E6A4F' stroke-width='2'/><circle cx='16' cy='16' r='2' fill='%231B2A24'/></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap" />
+    <link rel="stylesheet" href="style.css?v=4">
+</head>
+
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="mast">
+        <a class="wordmark" href="./" aria-label="Bavni Pari home">
+            <span class="wm-latin">Bavni Pari</span>
+            <span class="wm-cyr" lang="bg">Бавни пари</span>
+        </a>
+        <nav class="mast-nav" aria-label="Main">
+            <a href="#picks">The picks</a>
+            <a href="#method">How we pick</a>
+            <a href="#learn">Learn the terms</a>
+        </nav>
+    </header>
+
+    <main id="main">
+
+        <p class="late" id="late" role="status" hidden></p>
+
+        <!-- ── Certificate: the headline and the gap ──────────────────── -->
+        <section class="cert" id="picks" aria-labelledby="headline">
+            <svg class="rosette" id="rosette" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+
+            <div class="cert-text">
+                <h1 id="headline">Finding companies that sell for less than they're worth.</h1>
+                <p class="lede" id="lede">We estimate what each large US company is worth, then list only the ones
+                    trading at least 30% below that estimate, with no red flags in their finances.</p>
+            </div>
+
+            <figure class="gap" id="gap" hidden>
+                <figcaption class="gap-key">
+                    <span><i class="k-price"></i>Price today</span>
+                    <span><i class="k-value"></i>Our fair value</span>
+                    <span><i class="k-gap"></i>The discount, your margin of safety</span>
+                    <span><i class="k-line"></i><span id="k-line-label">30% line</span></span>
+                </figcaption>
+                <ol class="gap-rows" id="gap-rows"></ol>
+                <p class="gap-foot">Every bar ends at the company's fair value, so a longer hatched gap means a deeper
+                    discount. Select a company to see how we valued it and which checks it passed.</p>
+            </figure>
+        </section>
+
+        <!-- ── The ledger ─────────────────────────────────────────────── -->
+        <div id="sections" class="ledger"></div>
+
+        <p class="refresh" id="refresh"></p>
+
+        <!-- ── Method ─────────────────────────────────────────────────── -->
+        <section class="method" id="method" aria-labelledby="method-title">
+            <h2 id="method-title">How we pick</h2>
+            <p class="method-lede">Old-fashioned value investing: work out what a business is worth and only buy when
+                the market sells it for a lot less. The difference is your <em>margin of safety</em>, room for our
+                estimate to be wrong without losing money.</p>
+
+            <ol class="steps">
+                <li><h3>Start wide</h3><p id="step-universe">Large, established US companies: over $1 billion in size
+                        and listed for at least 10 years.</p></li>
+                <li><h3>Estimate the value</h3><p>Three independent methods. We use the middle answer, so one odd
+                        result can't make a stock look cheap.</p></li>
+                <li><h3>Demand a discount</h3><p>The price must be at least <span class="js-mos">30%</span> below
+                        that value, and at least two methods must agree.</p></li>
+                <li><h3>Check for traps</h3><p>Five safety checks catch companies that are cheap because something
+                        is wrong.</p></li>
+            </ol>
+
+            <div class="method-grid">
+                <div class="method-col">
+                    <h3>Three ways to value a company</h3>
+                    <dl class="methods">
+                        <dt>Earnings power</dt>
+                        <dd>What it's worth if profits never grow again. The cautious floor.</dd>
+                        <dt>Cash flow</dt>
+                        <dd>What it's worth if free cash flow keeps growing at its recent pace, capped at 12% a year
+                            and discounted at 9%.</dd>
+                        <dt>Peer price</dt>
+                        <dd>What it would cost if the market priced it like a typical company in its sector.</dd>
+                    </dl>
+                    <p class="aside-note">All three use three-year averages, so one unusually good year can't inflate
+                        the value. Banks and insurers are valued from book value and earnings instead.</p>
+                </div>
+                <div class="method-col">
+                    <h3>Five safety checks</h3>
+                    <ul class="checks-list" id="checks-list"></ul>
+                    <p class="aside-note">Cheap stocks that fail a check are still listed, separately, with the reason
+                        written next to them.</p>
+                </div>
+                <div class="method-col">
+                    <h3>Reading the ledger</h3>
+                    <ul class="glossary" id="glossary"></ul>
+                    <p class="aside-note">Shaded cells show how a stock compares with the others: the darker the
+                        shade, the better it ranks.</p>
+                </div>
+            </div>
+
+            <div class="fine" id="fine" hidden>
+                <h3>Fine print</h3>
+                <ul>
+                    <li>This is a screen, not advice. The estimates use past results and simple assumptions and can be
+                        wrong, especially for companies in the middle of big changes. Treat every name as the start of
+                        your own research.</li>
+                    <li>Discount is fair value minus price, as a share of fair value. Upside is how much the price
+                        would rise if it reached fair value: a 50% discount is 100% upside.</li>
+                    <li>Yield and growth is a rough yearly return if the price never moves: dividends and buybacks
+                        plus expected growth, capped at 8%. Closing the gap to fair value would come on top.</li>
+                    <li>Banks and insurers skip the debt check, because borrowing is their business. Utilities and
+                        property trusts may carry more debt, up to six times yearly profit.</li>
+                </ul>
+                <dl class="params" id="params"></dl>
+                <p class="skipped" id="skipped-note"></p>
+            </div>
+        </section>
+
+        <!-- ── Learn ──────────────────────────────────────────────────── -->
+        <section class="learn" id="learn" aria-labelledby="learn-title">
+            <h2 id="learn-title">Learn the terms</h2>
+            <p class="method-lede">Plain-language explanations of every idea on this page, mostly from Investopedia.
+            </p>
+            <div class="learn-grid" id="learn-grid"></div>
+        </section>
+    </main>
+
+    <footer class="foot">
+        <p>Bavni Pari is a free value-investing screen, not financial advice. Market data comes from Yahoo Finance.</p>
+        <p>Made by <a href="https://www.technotavern.com/">Techno Tavern</a>. The code is <a
+                href="https://github.com/mihaildono/bavni-pari">on GitHub</a>.</p>
+    </footer>
+
+    <script>
+        // ── Colour groups (r,g,b) ───────────────────────────────────────────
+        const C = {
+            valuation: '46,106,79',
+            cheap: '154,98,40',
+            quality: '59,95,134',
+            cash: '107,76,138',
+            grade: '94,107,100',
+        };
+        const EVIDENCE = [
+            {
+                key: 'cheap', name: 'Is it cheap?', color: C.cheap, metrics: [
+                    ['earnings_yield', 'Earnings yield', 'Operating profit as a share of the whole company\'s price, debt included. Higher is cheaper.'],
+                    ['fcf_yield', 'Cash yield', 'Free cash flow as a share of the company\'s price. Higher is cheaper.'],
+                    ['pe_relative', 'P/E', 'Share price divided by earnings per share, compared with sector peers. Lower is cheaper.'],
+                    ['multiple_relative', 'EV/EBITDA', 'Another price tag, compared with sector peers. Banks and property trusts use price-to-book.'],
+                ]
+            },
+            {
+                key: 'quality', name: 'Is it a good business?', color: C.quality, metrics: [
+                    ['return_on_capital', 'Return on capital', 'Profit earned on each dollar invested in the business.'],
+                    ['balance_sheet', 'Debt', 'Net debt compared with yearly profit, and how easily interest is paid.'],
+                    ['fscore', 'Health score', 'Piotroski F-score: nine yes-or-no checks that the finances are improving.'],
+                ]
+            },
+            {
+                key: 'cash', name: 'Cash to owners', color: C.cash, metrics: [
+                    ['shareholder_yield', 'Total payout', 'Dividends plus share buybacks, as a share of the company\'s value.'],
+                    ['payout_safety', 'Dividend safety', 'Whether free cash flow covers the dividend. No dividend means nothing to cut.'],
+                ]
+            },
+        ];
+        const FIN_NA = new Set(['earnings_yield', 'fcf_yield', 'balance_sheet']);
+        const LABEL = Object.fromEntries(EVIDENCE.flatMap(g => g.metrics.map(([k, l]) => [k, l])));
+        const GROUP_OF = Object.fromEntries(EVIDENCE.flatMap(g => g.metrics.map(([k]) => [k, g])));
+
+        const CHECKS = {
+            profitable: ['Makes money and cash', 'Positive profit and free cash flow, averaged over three years.'],
+            fscore: ['Finances getting stronger', 'A health score of at least 5 out of 9.'],
+            debt: ['Debt is manageable', 'Interest covered at least three times over, or debt under three years of profit.'],
+            dilution: ['Not printing new shares', 'Fewer than 2% new shares issued each year.'],
+            falling: ['Price isn\'t in free fall', 'Down less than 40% over the past year.'],
+        };
+        const METHOD_TEXT = {
+            'DCF': 'if cash flow keeps growing',
+            'Earnings power': 'if profits never grow',
+            'Sector multiple': 'if priced like its peers',
+            'Justified P/B': 'from book value and returns',
+            'Sector P/E': 'at a typical financial-sector P/E',
+        };
+        const METHOD_NAME = { 'DCF': 'Cash flow', 'Sector multiple': 'Peer price', 'Sector P/E': 'Peer P/E' };
+
+        const SECTIONS = [
+            {
+                tier: 1, id: 'risky', title: 'Cheap, with a warning', tone: 'risky',
+                desc: () => 'Just as cheap, but at least one safety check failed. Stocks like these are often cheap for a reason, so read the warning first.',
+                empty: 'No cheap stocks with warning signs in this update.',
+            },
+            {
+                tier: 2, id: 'rest', title: 'Not cheap enough yet', tone: 'rest', collapsible: true,
+                desc: mos => `Everything else we checked, closest to the ${mos} line first. Worth watching in case the price drops.`,
+                empty: '',
+            },
+        ];
+
+        // When the CI runs (see .github/workflows/pages.yml)
+        const PRICE_RUN = { hourUTC: 22, minuteUTC: 30, days: [1, 2, 3, 4, 5] };   // Mon–Fri
+        const FULL_RUN = { hourUTC: 6, minuteUTC: 0, days: [6] };                   // Saturday
+
+        let gapDrawn = false;   // the gap bars animate on first paint only
+        let DATA = null, rows = [], sortCol = 'margin_of_safety', sortAsc = false, openSym = null, showRest = false;
+
+        // ── Helpers ─────────────────────────────────────────────────────────
+        const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const NA = '<span class="na">–</span>';
+        const fx = (v, d = 1, suf = '') => v == null ? null : v.toFixed(d) + suf;
+        const money = v => v == null ? null : '$' + (v >= 1000 ? Math.round(v).toLocaleString('en-US') : v.toFixed(2));
+        const excluded = (r, k) => r.is_financial && FIN_NA.has(k);
+        const usesPB = r => r.is_financial || r.sector === 'Real Estate';
+        const mosPct = () => Math.round((DATA?.model?.mos_threshold ?? 0.3) * 100);
+        const mosLabel = () => mosPct() + '%';
+        const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+        const countWord = n => WORDS[n] ?? String(n);
+        const plural = (n, one, many) => n === 1 ? one : many;
+        const reduceMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        function rawValue(r, k) {
+            switch (k) {
+                case 'earnings_yield': return fx(r.earnings_yield_pct, 1, '%');
+                case 'fcf_yield': return fx(r.fcf_yield_pct, 1, '%');
+                case 'pe_relative': return r.pe == null ? null : 'P/E of ' + r.pe.toFixed(1);
+                case 'multiple_relative': return usesPB(r) ? (r.pb == null ? null : 'Price-to-book of ' + r.pb.toFixed(2))
+                    : (r.ev_ebitda == null ? null : 'EV/EBITDA of ' + r.ev_ebitda.toFixed(1));
+                case 'return_on_capital': return r.return_on_capital_pct == null ? null
+                    : r.return_on_capital_pct.toFixed(0) + '% ' + (r.is_financial ? 'return on equity' : 'return on capital');
+                case 'balance_sheet': {
+                    const a = r.net_debt_ebitda == null ? null : (r.net_debt_ebitda < 0 ? 'More cash than debt' : `Debt is ${r.net_debt_ebitda.toFixed(1)} years of profit`);
+                    const b = r.interest_coverage == null ? null : (r.interest_coverage >= 100 ? 'no interest to pay' : `interest covered ${r.interest_coverage.toFixed(0)} times`);
+                    return [a, b].filter(Boolean).join(', ') || null;
+                }
+                case 'fscore': return r.fscore == null ? null : `${r.fscore} of ${r.fscore_max} checks passed`;
+                case 'shareholder_yield': return r.shareholder_yield_pct == null ? null
+                    : `${r.shareholder_yield_pct.toFixed(1)}% <span class="muted">(${(r.div_yield_pct ?? 0).toFixed(1)}% dividend, ${(r.buyback_yield_pct ?? 0).toFixed(1)}% buybacks)</span>`;
+                case 'payout_safety': return !r.div_yield_pct ? 'Pays no dividend'
+                    : (r.div_coverage != null ? `Covered ${r.div_coverage.toFixed(1)} times by cash flow` : 'Judged by payout ratio');
+            }
+        }
+
+        function badge(r) {
+            if (r.safe) return `<span class="badge ok" title="Passes all five safety checks">Passes all checks</span>`;
+            const n = r.risks.length;
+            return `<span class="badge warn" title="${esc(r.risks.join('; '))}">${n} ${plural(n, 'warning', 'warnings')}</span>`;
+        }
+
+        function tint(r, k, html, cls = '') {
+            if (!k) return `<td class="num${cls}">${html ?? NA}</td>`;
+            if (excluded(r, k)) return `<td class="num${cls}" title="Not used for banks and insurers"><span class="na">n/a</span></td>`;
+            const s = r.sub_scores[k];
+            const g = GROUP_OF[k];
+            const bg = s == null ? 'transparent' : `rgba(${g.color},${(0.03 + 0.27 * s * s).toFixed(3)})`;
+            const tip = `${LABEL[k]}: ${s == null ? 'no data' : 'better than ' + Math.round(s * 100) + '% of stocks'}`;
+            return `<td class="num${cls}" style="background:${bg}" title="${tip}">${html ?? NA}</td>`;
+        }
+
+        // ── Hero: the gap chart ─────────────────────────────────────────────
+        function renderGap() {
+            const picks = rows.filter(r => r.tier === 0).sort((a, b) => b.margin_of_safety - a.margin_of_safety);
+            const nRisky = rows.filter(r => r.tier === 1).length;
+            const h = document.getElementById('headline');
+            const lede = document.getElementById('lede');
+            if (!picks.length) {
+                h.textContent = 'Nothing is cheap enough to buy right now.';
+                lede.textContent = `None of the ${rows.length} companies we checked trades ${mosLabel()} below our fair value and passes every safety check. When the market is expensive, waiting is the value investor's job.`;
+                document.getElementById('gap').hidden = true;
+                return;
+            }
+            h.textContent = `${countWord(picks.length)} solid ${plural(picks.length, 'company is', 'companies are')} selling for far less than ${plural(picks.length, 'it\'s', 'they\'re')} worth.`;
+            lede.innerHTML = `We checked ${rows.length} large US companies. These trade at least ${mosLabel()} below our estimate of their value and pass all five safety checks.` +
+                (nRisky ? ` <a href="#risky">${countWord(nRisky)} more ${plural(nRisky, 'is', 'are')} just as cheap but carry a warning.</a>` : '');
+
+            const line = 100 - mosPct();   // a pick's price dot sits left of this line
+            const list = document.getElementById('gap-rows');
+            list.className = gapDrawn ? 'gap-rows settled' : 'gap-rows';
+            gapDrawn = true;
+            list.innerHTML = picks.map((r, i) => {
+                const p = Math.max(0, Math.min(100, r.price / r.fair_value * 100));
+                const open = openSym === r.symbol;
+                return `<li class="${open ? 'open' : ''}" style="--p:${p.toFixed(2)}%;--i:${i}">
+                    <button class="gap-row" type="button" onclick="toggleRow('${r.symbol}')" aria-expanded="${open}" aria-label="${esc(r.name)}: price ${money(r.price)}, fair value ${money(r.fair_value)}, ${Math.round(r.margin_of_safety)}% below. ${open ? 'Hide' : 'Show'} details.">
+                      <span class="gap-name"><b>${esc(r.symbol)}</b><span>${esc(r.name)}</span></span>
+                      <span class="gap-track" aria-hidden="true">
+                        <span class="gap-paid"></span><span class="gap-hatch"></span>
+                        <span class="gap-dot"></span><span class="gap-end"></span>
+                        <span class="gap-line" style="left:${line}%"></span>
+                      </span>
+                      <span class="gap-fig"><b>${Math.round(r.margin_of_safety)}% below</b><span>${money(r.price)} for ${money(r.fair_value)} of value</span></span>
+                      <span class="gap-chev" aria-hidden="true"></span>
+                    </button>
+                    ${open ? `<div class="gap-detail">${detail(r)}</div>` : ''}</li>`;
+            }).join('');
+            document.getElementById('k-line-label').textContent = `${mosLabel()} line`;
+            document.getElementById('gap').hidden = false;
+        }
+
+        // Guilloche rosette, like the patterns printed on banknotes
+        function drawRosette() {
+            const gcd = (a, b) => b ? gcd(b, a % b) : a;
+            let paths = '';
+            [[90, 21, 34], [68, 16, 26], [46, 11, 18]].forEach(([R, r, d]) => {
+                const pts = [], end = Math.PI * 2 * r / gcd(R, r);
+                for (let t = 0; t <= end + 0.01; t += 0.03) {
+                    const x = (R - r) * Math.cos(t) + d * Math.cos((R - r) / r * t);
+                    const y = (R - r) * Math.sin(t) - d * Math.sin((R - r) / r * t);
+                    pts.push(x.toFixed(1) + ' ' + y.toFixed(1));
+                }
+                paths += `<path d="M${pts.join('L')}Z" />`;
+            });
+            document.getElementById('rosette').innerHTML = paths;
+        }
+
+        // ── Stamp: when prices were fetched, and when they'll be fetched next ──
+        function nextRun(after, run) {
+            const d = new Date(Date.UTC(after.getUTCFullYear(), after.getUTCMonth(), after.getUTCDate(), run.hourUTC, run.minuteUTC));
+            while (d <= after || !run.days.includes(d.getUTCDay())) d.setUTCDate(d.getUTCDate() + 1);
+            return d;
+        }
+        const dayTime = d => d.toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+        const dayOnly = d => d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+        const timeOnly = d => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
+        function renderRefresh() {
+            const fetched = new Date(DATA.generated_at);
+            const now = new Date();
+            const nextPrices = nextRun(now, PRICE_RUN);
+            const nextFull = nextRun(now, FULL_RUN);
+            const due = nextRun(fetched, PRICE_RUN);
+            const late = now - due > 3 * 3600e3;
+            document.getElementById('refresh').innerHTML =
+                `Prices last fetched <time datetime="${DATA.generated_at}">${dayTime(fetched)}</time>, your time. ` +
+                (late ? '' : `Next fetch ${dayTime(nextPrices)}, after the US market closes. `) +
+                `Company results are re-read every Saturday, next on ${dayOnly(nextFull)}. A failed update is retried within the hour.`;
+            const lateEl = document.getElementById('late');
+            lateEl.hidden = !late;
+            if (late) lateEl.textContent = `These prices are from ${dayTime(fetched)}. The update due ${dayTime(due)} hasn't arrived yet, so they may be out of date.`;
+        }
+
+        // ── Ledger table ────────────────────────────────────────────────────
+        function discount(r) {
+            const m = r.margin_of_safety;
+            const w = m == null ? 0 : Math.max(0, Math.min(m, 80)) / 80 * 100;
+            const txt = m == null ? 'n/a' : m <= -100 ? 'far above' : m < 0 ? `${Math.round(-m)}% above` : `${Math.round(m)}% below`;
+            const cls = m == null || m < 0 ? 'neg' : m >= mosPct() ? 'hit' : '';
+            return `<div class="disc" title="${m == null ? '' : m < 0 ? 'Price is above our fair value' : `Price is ${Math.round(m)}% below our fair value`}">
+                  <span class="disc-track"><i style="width:${w.toFixed(1)}%"></i><span class="disc-line" style="left:${mosPct() / 80 * 100}%"></span></span>
+                  <b class="${cls}">${txt}</b></div>
+                <div class="agree">${dots(r)}${r.methods_agree} of ${r.methods_total} methods agree</div>`;
+        }
+        const dots = r => '<span class="dots" aria-hidden="true">' + Array.from({ length: r.methods_total }, (_, i) => `<i class="${i < r.methods_agree ? 'on' : ''}"></i>`).join('') + '</span>';
+
+        const COLS = [
+            { g: 'company', label: '#' },
+            { g: 'company', label: 'Company', sortKey: 'symbol' },
+            { g: 'valuation', label: 'Price', sortKey: 'price', tip: 'Latest share price', get: r => money(r.price) },
+            { g: 'valuation', label: 'Fair value', sortKey: 'fair_value', tip: 'Our estimate of what one share is worth: the middle of three methods', get: r => money(r.fair_value) },
+            { g: 'valuation', label: 'Discount', sortKey: 'margin_of_safety', tip: 'How far the price is below fair value. The mark shows the 30% line.', special: 'disc' },
+            { g: 'valuation', label: 'Yield and growth', sortKey: 'expected_return_pct', tip: 'Rough yearly return if the price never moves: cash paid to owners plus expected growth', get: r => fx(r.expected_return_pct, 0, '%') },
+            { g: 'cheap', label: 'Earnings yield', sortKey: 'earnings_yield_pct', k: 'earnings_yield', get: r => fx(r.earnings_yield_pct, 1, '%') },
+            { g: 'cheap', label: 'Cash yield', sortKey: 'fcf_yield_pct', k: 'fcf_yield', get: r => fx(r.fcf_yield_pct, 1, '%') },
+            { g: 'cheap', label: 'P/E', sortKey: 'pe', k: 'pe_relative', get: r => fx(r.pe) },
+            { g: 'quality', label: 'Return on capital', sortKey: 'return_on_capital_pct', k: 'return_on_capital', get: r => fx(r.return_on_capital_pct, 0, '%') },
+            { g: 'quality', label: 'Debt', sortKey: 'net_debt_ebitda', k: 'balance_sheet', get: r => r.net_debt_ebitda == null ? null : r.net_debt_ebitda < 0 ? 'net cash' : r.net_debt_ebitda.toFixed(1) + '×' },
+            { g: 'quality', label: 'Health', sortKey: 'fscore', k: 'fscore', get: r => r.fscore == null ? null : `${r.fscore}/${r.fscore_max}` },
+            { g: 'cash', label: 'Dividend', sortKey: 'div_yield_pct', get: r => r.div_yield_pct ? r.div_yield_pct.toFixed(1) + '%' : '<span class="muted">none</span>' },
+            { g: 'cash', label: 'Total payout', sortKey: 'shareholder_yield_pct', k: 'shareholder_yield', get: r => fx(r.shareholder_yield_pct, 1, '%') },
+            { g: 'grade', label: 'Quality grade', sortKey: 'grade', tip: 'One 0–100 score for business quality and cash returned, compared with all stocks', special: 'grade' },
+        ];
+        const GROUPS = [
+            ['company', ''], ['valuation', 'Valuation'], ['cheap', 'Is it cheap?'],
+            ['quality', 'Is it a good business?'], ['cash', 'Cash to owners'], ['grade', ''],
+        ];
+        const ASC_DEFAULT = ['symbol', 'pe', 'net_debt_ebitda', 'price'];
+
+        function sorted(list) {
+            return [...list].sort((a, b) => {
+                const va = a[sortCol] ?? (sortAsc ? Infinity : -Infinity);
+                const vb = b[sortCol] ?? (sortAsc ? Infinity : -Infinity);
+                if (typeof va === 'string') return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+                return sortAsc ? va - vb : vb - va;
+            });
+        }
+
+        function tableHtml(list, sec) {
+            const span = g => COLS.filter(c => c.g === g).length;
+            const head1 = GROUPS.map(([g, label]) =>
+                `<th colspan="${span(g)}" scope="colgroup" class="ghead${label ? ' named' : ''}" style="--pc:${C[g] || '0,0,0'}">${label}</th>`).join('');
+            const head2 = COLS.map((c, i) => {
+                const first = i > 0 && COLS[i - 1].g !== c.g ? ' gstart' : '';
+                const sortedCls = c.sortKey === sortCol ? (sortAsc ? ' asc' : ' desc') : '';
+                const tip = c.tip || (c.k ? GROUP_OF[c.k].metrics.find(m => m[0] === c.k)[2] : '');
+                const aria = c.sortKey === sortCol ? ` aria-sort="${sortAsc ? 'ascending' : 'descending'}"` : '';
+                const inner = c.sortKey ? `<button type="button" onclick="setSort('${c.sortKey}')">${c.label}</button>` : c.label;
+                return `<th scope="col" class="${c.sortKey ? 'sortable' : ''}${sortedCls}${first}${c.g !== 'company' ? ' r' : ''}" style="--pc:${C[c.g] || '0,0,0'}"${tip ? ` title="${esc(tip)}"` : ''}${aria}>${inner}</th>`;
+            }).join('');
+
+            const body = list.map((r, i) => {
+                const cells = COLS.map((c, ci) => {
+                    const first = ci > 0 && COLS[ci - 1].g !== c.g ? ' gstart' : '';
+                    if (c.label === '#') return `<td class="rank">${i + 1}</td>`;
+                    if (c.label === 'Company') return `<td class="company">
+                        <span class="co-line"><b class="sym">${esc(r.symbol)}</b>${badge(r)}</span>
+                        <span class="co-name" title="${esc(r.name)}">${esc(r.name)}</span>
+                        ${sec.tier === 1 ? `<span class="risk-note">${esc(r.risks.join('; '))}</span>` : ''}</td>`;
+                    if (c.special === 'disc') return `<td class="disc-cell${first}">${discount(r)}</td>`;
+                    if (c.special === 'grade') return `<td class="gstart num">${grade(r)}</td>`;
+                    if (!c.k) return `<td class="num${first}">${c.get(r) ?? NA}</td>`;
+                    return tint(r, c.k, c.get(r), first);
+                }).join('');
+                const open = openSym === r.symbol;
+                return `<tr class="row${open ? ' open' : ''}" id="row-${r.symbol}" onclick="toggleRow('${r.symbol}')" tabindex="0" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();toggleRow('${r.symbol}')}" aria-expanded="${open}">${cells}</tr>` +
+                    (open ? `<tr class="detail-row"><td colspan="${COLS.length}">${detail(r)}</td></tr>` : '');
+            }).join('');
+            return `<div class="table-wrap" role="region" aria-label="${sec.title}" tabindex="0"><table><thead><tr>${head1}</tr><tr>${head2}</tr></thead><tbody>${body}</tbody></table></div>`;
+        }
+
+        function grade(r) {
+            if (r.grade == null) return NA;
+            const g = Math.round(r.grade * 100);
+            return `<span class="grade" title="Quality grade ${g} of 100"><span class="grade-track"><i style="width:${g}%"></i></span>${g}</span>`;
+        }
+
+        // ── Phone cards ─────────────────────────────────────────────────────
+        function cardsHtml(list, sec) {
+            return `<ol class="cards">${list.map((r, i) => {
+                const m = r.margin_of_safety;
+                const big = m == null ? '–' : m < 0 ? 'Over' : Math.round(m) + '%';
+                const small = m == null ? 'no estimate' : m < 0 ? 'fair value' : 'below value';
+                const open = openSym === r.symbol;
+                return `<li class="card${open ? ' open' : ''}" id="card-${r.symbol}" tabindex="-1">
+                <button class="card-head" type="button" onclick="toggleRow('${r.symbol}')" aria-expanded="${open}">
+                  <span class="card-rank">${i + 1}</span>
+                  <span class="card-info">
+                    <span class="co-line"><b class="sym">${esc(r.symbol)}</b>${badge(r)}</span>
+                    <span class="co-name">${esc(r.name)}</span>
+                    <span class="card-price">${money(r.price)}, worth about ${money(r.fair_value) ?? 'unknown'}</span>
+                    ${sec.tier === 1 ? `<span class="risk-note">${esc(r.risks.join('; '))}</span>` : ''}
+                  </span>
+                  <span class="card-disc${m != null && m >= 0 ? '' : ' neg'}"><b>${big}</b><small>${small}</small></span>
+                </button>
+                ${open ? `<div class="card-body">${detail(r)}</div>` : ''}
+              </li>`;
+            }).join('')}</ol>`;
+        }
+
+        // ── Breakdown ───────────────────────────────────────────────────────
+        function verdict(r) {
+            const m = r.margin_of_safety, fv = money(r.fair_value), p = money(r.price);
+            const agree = `${r.methods_agree === r.methods_total ? 'All' : r.methods_agree + ' of'} ${r.methods_total} methods value it above the price`;
+            const warn = r.safe ? '' : ` It also fails a safety check: ${esc(r.risks.join('; '))}.`;
+            if (r.tier === 0) return `<p class="verdict ok">${esc(r.name)} trades at ${p}, about <b>${Math.round(m)}% below</b> our fair value of ${fv}. If the price rose to fair value, that would be a <b>${Math.round(r.upside_pct)}% gain</b>. ${agree}, and it passes all five safety checks.</p>`;
+            if (r.tier === 1) return `<p class="verdict warn">${esc(r.name)} trades at ${p}, about <b>${Math.round(m)}% below</b> our fair value of ${fv}, a possible ${Math.round(r.upside_pct)}% gain. ${agree}. <b>But it fails a safety check:</b> ${esc(r.risks.join('; '))}. Find out why before trusting the discount.</p>`;
+            if (m == null) return `<p class="verdict">We couldn't estimate a fair value for ${esc(r.name)}: there isn't enough data.${warn}</p>`;
+            if (m < 0) return `<p class="verdict">${esc(r.name)} trades at ${p}, which is ${m <= -100 ? 'at least double' : Math.round(-m) + '% above'} our fair value of ${fv}. There's no margin of safety at this price.${warn}</p>`;
+            if (m >= mosPct()) return `<p class="verdict">${esc(r.name)} looks ${Math.round(m)}% cheap on the middle estimate, but only ${r.methods_agree} of ${r.methods_total} methods agree, which isn't convincing enough.${warn}</p>`;
+            return `<p class="verdict">${esc(r.name)} trades at ${p}, ${Math.round(m)}% below our fair value of ${fv}. That's a discount, but short of the ${mosLabel()} we require.${warn}</p>`;
+        }
+
+        function valueChart(r) {
+            if (!r.fair_values.length) return '<p class="muted">No fair-value estimate available.</p>';
+            const max = Math.max(r.price, ...r.fair_values.map(m => m.value)) * 1.08;
+            const pos = v => (v / max * 100).toFixed(1) + '%';
+            const lines = r.fair_values.map(m => {
+                const mid = Math.abs(m.value - r.fair_value) < 0.01;
+                return `<div class="vc-row${mid ? ' mid' : ''}">
+                  <div class="vc-label"><b>${METHOD_NAME[m.method] || m.method}${mid ? ' <span class="vc-used">used</span>' : ''}</b><span>${METHOD_TEXT[m.method] || ''}</span></div>
+                  <div class="vc-track"><i style="width:${pos(m.value)}"></i><span class="vc-price" style="left:${pos(r.price)}"></span></div>
+                  <div class="vc-val">${money(m.value)}</div>
+                </div>`;
+            }).join('');
+            return `<div class="vc">${lines}
+                <p class="vc-legend"><span class="vc-key"></span>Today's price, ${money(r.price)}. We use the middle answer, ${money(r.fair_value)}.</p></div>`;
+        }
+
+        function checklist(r) {
+            return `<ul class="checklist">${r.checks.map(c => {
+                const [title] = CHECKS[c.check] || [c.check];
+                if (c.skipped) return `<li class="skip"><span class="ck" aria-hidden="true">–</span><span>${title}<small>Not checked for banks and insurers</small></span></li>`;
+                return `<li class="${c.ok ? 'ok' : 'bad'}"><span class="ck" aria-hidden="true">${c.ok ? '✓' : '✗'}</span><span><span class="sr">${c.ok ? 'Passed: ' : 'Failed: '}</span>${title}${c.note ? `<small>${esc(c.note)}</small>` : ''}</span></li>`;
+            }).join('')}</ul>`;
+        }
+
+        function evidence(r) {
+            return EVIDENCE.map(g => {
+                const rowsHtml = g.metrics.map(([k, label]) => {
+                    if (excluded(r, k)) return `<div class="m skip"><span>${label}</span><span class="muted">Not used for banks and insurers</span></div>`;
+                    const s = r.sub_scores[k];
+                    const pct = s == null ? 0 : Math.round(s * 100);
+                    return `<div class="m">
+                        <span class="m-label">${label}</span>
+                        <span class="m-bar"><i style="width:${pct}%"></i></span>
+                        <span class="m-score">${s == null ? '0' : pct}</span>
+                        <span class="m-raw">${rawValue(r, k) ?? '<span class="muted">No data</span>'}</span>
+                    </div>`;
+                }).join('');
+                return `<div class="ev" style="--pc:${g.color}"><h5>${g.name}</h5>${rowsHtml}</div>`;
+            }).join('');
+        }
+
+        function detail(r) {
+            return `<div class="detail">
+                <p class="detail-head"><b>${esc(r.name)}</b> <span class="muted">${esc(r.industry || r.sector)}, $${r.market_cap_b} billion market value</span></p>
+                ${verdict(r)}
+                <div class="detail-top">
+                  <section class="panel"><h4>What is it worth?</h4>${valueChart(r)}</section>
+                  <section class="panel"><h4>Safety checks</h4>${checklist(r)}</section>
+                </div>
+                <h4 class="ev-title">The evidence <span class="muted">Each bar shows how it ranks against the other stocks, out of 100.</span></h4>
+                <div class="ev-grid">${evidence(r)}</div>
+            </div>`;
+        }
+
+        // ── Page ────────────────────────────────────────────────────────────
+        function render() {
+            const mos = mosLabel();
+            document.getElementById('sections').innerHTML = SECTIONS.map(sec => {
+                const list = sorted(rows.filter(r => r.tier === sec.tier));
+                const hidden = sec.collapsible && !showRest;
+                const body = !list.length ? `<p class="empty">${sec.empty}</p>`
+                    : hidden ? `<button class="more" type="button" onclick="toggleRest()" aria-expanded="false">Show all ${list.length} companies</button>`
+                        : tableHtml(list, sec) + cardsHtml(list, sec) +
+                        (sec.collapsible ? `<button class="more" type="button" onclick="toggleRest()" aria-expanded="true">Hide these companies</button>` : '');
+                return `<section class="tier tier-${sec.tone}" id="${sec.id}" aria-labelledby="${sec.id}-h">
+                    <header class="tier-head">
+                      <h2 id="${sec.id}-h">${sec.title}<span class="count">${list.length}</span></h2>
+                      <p>${sec.desc(mos)}</p>
+                      ${sec.tier === 0 && list.length ? '<p class="hint">Select a company for the full breakdown. Hover over a column name to see what it means.</p>' : ''}
+                    </header>
+                    ${body}
+                </section>`;
+            }).join('');
+        }
+
+        function setSort(col) {
+            sortAsc = sortCol === col ? !sortAsc : ASC_DEFAULT.includes(col);
+            sortCol = col;
+            render();
+        }
+        function toggleRow(sym) { openSym = openSym === sym ? null : sym; render(); renderGap(); }
+        function toggleRest() { showRest = !showRest; render(); }
+
+        function renderMethod() {
+            document.getElementById('step-universe').textContent =
+                `${DATA.universe_size} large, established US companies: over $${DATA.model.min_market_cap_b} billion in size and listed for at least ${DATA.model.min_listed_years} years.`;
+            document.getElementById('checks-list').innerHTML = Object.values(CHECKS)
+                .map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join('');
+            document.getElementById('glossary').innerHTML = [
+                ['valuation', 'Valuation', 'the price, our fair value, the discount and a rough yearly return.'],
+                ...EVIDENCE.map(g => [g.key, g.name, g.metrics.map(m => m[1]).join(', ') + '.']),
+                ['grade', 'Quality grade', 'one score out of 100 for business quality and cash returned. It breaks ties; it doesn\'t pick stocks.'],
+            ].map(([k, t, d]) => `<li style="--pc:${C[k]}"><i class="swatch" aria-hidden="true"></i><span><b>${t}:</b> ${d}</span></li>`).join('');
+
+            const m = DATA.model, p = x => (x * 100).toFixed(0) + '%';
+            document.getElementById('params').innerHTML = [
+                ['Discount required', p(m.mos_threshold)],
+                ['Methods that must agree', `${m.min_methods_agree} of 3`],
+                ['Discount rate', p(m.wacc)],
+                ['Long-term growth', (m.terminal_growth * 100).toFixed(1) + '%'],
+                ['Growth cap', p(m.fcf_growth_range[1])],
+                ['Bank cost of equity', p(m.cost_of_equity)],
+            ].map(([l, v]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('');
+            if (DATA.skipped && DATA.skipped.length)
+                document.getElementById('skipped-note').textContent =
+                    'Left out of this update: ' + DATA.skipped.map(s => `${s.symbol} (${s.reason})`).join(', ') + '.';
+            document.getElementById('fine').hidden = false;
+        }
+
+        // ── Learn more (Investopedia unless marked) ─────────────────────────
+        const IP = 'https://www.investopedia.com/terms/';
+        const LEARN = [
+            ['The idea', C.grade, [
+                ['Value investing', 'v/valueinvesting.asp'],
+                ['Margin of safety', 'm/marginofsafety.asp'],
+                ['Value trap', 'v/valuetrap.asp'],
+            ]],
+            ['Valuation', C.valuation, [
+                ['Discounted cash flow', 'd/dcf.asp'],
+                ['Discount rate (WACC)', 'w/wacc.asp'],
+                ['Terminal value', 't/terminalvalue.asp'],
+                ['Enterprise value', 'e/enterprisevalue.asp'],
+                ['Free cash flow', 'f/freecashflow.asp'],
+            ]],
+            ['Is it cheap?', C.cheap, [
+                ['Earnings yield', 'e/earningsyield.asp'],
+                ['Free cash flow yield', 'f/freecashflowyield.asp'],
+                ['P/E ratio', 'p/price-earningsratio.asp'],
+                ['EV/EBITDA', 'e/ev-ebitda.asp'],
+                ['Price-to-book', 'p/price-to-bookratio.asp'],
+            ]],
+            ['Is it a good business?', C.quality, [
+                ['Return on invested capital', 'r/returnoninvestmentcapital.asp'],
+                ['Return on equity', 'r/returnonequity.asp'],
+                ['Net debt to EBITDA', 'n/net-debt-to-ebitda-ratio.asp'],
+                ['Interest coverage', 'i/interestcoverageratio.asp'],
+                ['Piotroski F-score', 'p/piotroski-score.asp'],
+            ]],
+            ['Cash to owners', C.cash, [
+                ['Shareholder yield', 'https://en.wikipedia.org/wiki/Shareholder_yield', 'Wikipedia'],
+                ['Dividend yield', 'd/dividendyield.asp'],
+                ['Share buybacks', 'b/buyback.asp'],
+                ['Payout ratio', 'p/payoutratio.asp'],
+                ['Share dilution', 'd/dilution.asp'],
+            ]],
+        ];
+        document.getElementById('learn-grid').innerHTML = LEARN.map(([name, color, links]) =>
+            `<div class="learn-col" style="--pc:${color}"><h3><i class="swatch" aria-hidden="true"></i>${name}</h3><ul>${links.map(([label, path, src]) =>
+                `<li><a href="${path.startsWith('http') ? path : IP + path}" target="_blank" rel="noopener noreferrer">${label}</a>${src ? ` <span class="src">${src}</span>` : ''}</li>`).join('')}</ul></div>`).join('');
+
+        // ── Load ────────────────────────────────────────────────────────────
+        async function load() {
+            drawRosette();
+            const ts = Date.now();
+            const get = async f => {
+                try {
+                    const res = await fetch(`data/${f}.json?t=${ts}`);
+                    return res.ok ? await res.json() : null;
+                } catch { return null; }
+            };
+            const [weekly, daily] = await Promise.all([get('weekly'), get('daily')]);
+            // The daily scan holds full rescored rows; use it if it's newer and from the same model.
+            const useDaily = daily && weekly && daily.model_version === weekly.model_version
+                && daily.generated_at > weekly.generated_at;
+            DATA = useDaily ? daily : weekly;
+            if (!DATA) {
+                const lateEl = document.getElementById('late');
+                lateEl.textContent = 'The stock data didn\'t load. Refresh the page to try again.';
+                lateEl.hidden = false;
+                return;
+            }
+            rows = DATA.results;
+            document.querySelectorAll('.js-mos').forEach(el => el.textContent = mosLabel());
+            renderRefresh();
+            renderGap();
+            render();
+            renderMethod();
+        }
+
+        load();
+    </script>
+</body>
+
+</html>
