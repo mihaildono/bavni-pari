@@ -46,8 +46,20 @@ jobs:
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
           echo "Scan type: $mode"
 
-      - uses: actions/checkout@v5
+      # This repo uses SHA-256 object IDs, which actions/checkout can't fetch
+      # ("mismatched algorithms: client sha1; server sha256"), so check out by hand.
+      - name: Check out (SHA-256 repo)
         if: steps.mode.outputs.mode != 'none'
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          git init --quiet --object-format=sha256 --initial-branch=main .
+          git config http.https://github.com/.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git remote add origin "https://github.com/$REPO.git"
+          git fetch --quiet --depth=1 origin main
+          git checkout --quiet -B main FETCH_HEAD
+          git log -1 --format='Checked out %h: %s'
 
       - uses: actions/setup-python@v6
         if: steps.mode.outputs.mode != 'none'
@@ -83,7 +95,7 @@ jobs:
           fi
           git commit -m "data: ${MODE} scan $(date -u +%Y-%m-%d)"
           for i in 1 2 3; do
-            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            git pull --rebase --depth=1 origin main && git push origin HEAD:main && exit 0
             echo "Push failed (attempt $i), retrying..."; sleep $((i * 10))
           done
           exit 1
@@ -98,9 +110,20 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy3.outputs.page_url || steps.deploy2.outputs.page_url || steps.deploy1.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: main   # include the data commit the scan just pushed
+      # This repo uses SHA-256 object IDs, which actions/checkout can't fetch
+      # ("mismatched algorithms: client sha1; server sha256"), so check out by hand.
+      # Fetches main, so it includes the data commit the scan just pushed.
+      - name: Check out (SHA-256 repo)
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          git init --quiet --object-format=sha256 --initial-branch=main .
+          git config http.https://github.com/.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git remote add origin "https://github.com/$REPO.git"
+          git fetch --quiet --depth=1 origin main
+          git checkout --quiet -B main FETCH_HEAD
+          git log -1 --format='Checked out %h: %s'
 
       - uses: actions/configure-pages@v5
 
