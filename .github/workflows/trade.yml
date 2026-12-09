@@ -3,9 +3,14 @@ name: Trade
 # The paper-trading bot. Runs once per US trading day, an hour or so after the
 # open (13:30 UTC in summer, 14:30 UTC in winter), using the previous evening's
 # prices. It needs two repo secrets: ALPACA_KEY and ALPACA_SECRET (paper keys).
+#
+# The real trigger is a cron job on the home Pi (hermes-scripts cron/bavni-trade.sh,
+# 17:30 Sofia time) dispatching this workflow, because GitHub's schedule runs hours
+# late or not at all. The schedule below is only a fallback: it skips itself when
+# the bot already traded today.
 on:
   schedule:
-    - cron: "30 15 * * 1-5"   # Mon–Fri 15:30 UTC
+    - cron: "0 17 * * 1-5"    # Mon–Fri 17:00 UTC, fallback (US market still open)
   workflow_dispatch:
     inputs:
       mode:
@@ -30,15 +35,28 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: Skip if already traded today (fallback schedule only)
+        id: guard
+        if: github.event_name == 'schedule'
+        run: |
+          git fetch -q origin main
+          last=$(git show origin/main:site/data/portfolio.json | jq -r '.last_run | "\(.time[0:10]) \(.market_open)"')
+          if [ "$last" = "$(date -u +%F) true" ]; then
+            echo "Already traded today, skipping."; echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-python@v6
+        if: steps.guard.outputs.skip != 'true'
         with:
           python-version: "3.13"
           cache: pip
 
       - name: Install dependencies
+        if: steps.guard.outputs.skip != 'true'
         run: pip install -r requirements.txt
 
       - name: Run the bot
+        if: steps.guard.outputs.skip != 'true'
         env:
           ALPACA_KEY: ${{ secrets.ALPACA_KEY }}
           ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}
@@ -51,7 +69,7 @@ jobs:
           fi
 
       - name: Commit the portfolio snapshot
-        if: always()   # publish what happened, even if an order failed
+        if: always() && steps.guard.outputs.skip != 'true'   # publish what happened, even if an order failed
         run: |
           [ -f site/data/portfolio.json ] || { echo "No snapshot written."; exit 0; }
           git config user.name "github-actions[bot]"
