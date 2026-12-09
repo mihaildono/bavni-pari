@@ -1,14 +1,14 @@
 {
- "generated_at": "2026-12-07T15:38:09.451148Z",
- "scan_generated_at": "2026-12-07T11:11:04.735231Z",
+ "generated_at": "2026-12-09T01:24:30.225619Z",
+ "scan_generated_at": "2026-12-08T07:50:58.836966Z",
  "account": {
-  "equity": 99939.8,
-  "cash": 5330.53,
+  "equity": 101204.89,
+  "cash": 5000.05,
   "start_equity": 100000.0,
   "start_date": "2026-12-07",
-  "pl": -60.2,
-  "pl_pct": -0.06,
-  "spy_pl_pct": 0.0
+  "pl": 1204.89,
+  "pl_pct": 1.2,
+  "spy_pl_pct": 0.45
  },
  "positions": [
   {
@@ -16,13 +16,13 @@
    "name": "Comcast Corporation",
    "qty": 813.153156822,
    "avg_entry": 24.55,
-   "price": 24.525,
-   "value": 19942.58,
-   "pl": -20.33,
-   "pl_pct": -0.1,
-   "weight": 19.95,
-   "target_weight": 19.96,
-   "discount": 68.0,
+   "price": 27.3927,
+   "value": 22274.46,
+   "pl": 2311.55,
+   "pl_pct": 11.58,
+   "weight": 22.01,
+   "target_weight": 17.91,
+   "discount": 67.1,
    "fair_value": 76.39,
    "status": "pick"
   },
@@ -31,13 +31,13 @@
    "name": "Adobe Inc.",
    "qty": 68.974151199,
    "avg_entry": 220.9,
-   "price": 220.67,
-   "value": 15220.53,
-   "pl": -15.86,
-   "pl_pct": -0.1,
-   "weight": 15.23,
-   "target_weight": 15.24,
-   "discount": 51.9,
+   "price": 219.2485,
+   "value": 15122.48,
+   "pl": -113.91,
+   "pl_pct": -0.75,
+   "weight": 14.94,
+   "target_weight": 14.09,
+   "discount": 52.8,
    "fair_value": 454.9,
    "status": "pick"
   },
@@ -46,13 +46,13 @@
    "name": "AT&T Inc.",
    "qty": 587.1633535,
    "avg_entry": 23.149248,
-   "price": 23.135,
-   "value": 13584.02,
-   "pl": -8.37,
-   "pl_pct": -0.06,
-   "weight": 13.59,
-   "target_weight": 13.59,
-   "discount": 46.3,
+   "price": 22.8497,
+   "value": 13416.51,
+   "pl": -175.88,
+   "pl_pct": -1.29,
+   "weight": 13.26,
+   "target_weight": 12.33,
+   "discount": 46.2,
    "fair_value": 42.68,
    "status": "pick"
   },
@@ -61,13 +61,13 @@
    "name": "The Cigna Group",
    "qty": 49.477826929,
    "avg_entry": 273.53,
-   "price": 273.535,
-   "value": 13533.92,
-   "pl": 0.25,
-   "pl_pct": 0.0,
-   "weight": 13.54,
-   "target_weight": 13.53,
-   "discount": 46.1,
+   "price": 267.6,
+   "value": 13240.27,
+   "pl": -293.4,
+   "pl_pct": -2.17,
+   "weight": 13.08,
+   "target_weight": 12.52,
+   "discount": 46.9,
    "fair_value": 508.04,
    "status": "pick"
   },
@@ -75,14 +75,14 @@
    "symbol": "PYPL",
    "name": "PayPal Holdings, Inc.",
    "qty": 217.634612105,
-   "avg_entry": 58.67812,
-   "price": 58.63,
-   "value": 12759.92,
-   "pl": -10.47,
-   "pl_pct": -0.08,
-   "weight": 12.77,
-   "target_weight": 12.77,
-   "discount": 43.5,
+   "avg_entry": 58.678121,
+   "price": 57.03,
+   "value": 12411.7,
+   "pl": -358.69,
+   "pl_pct": -2.81,
+   "weight": 12.26,
+   "target_weight": 11.53,
+   "discount": 43.2,
    "fair_value": 101.77,
    "status": "pick"
   },
@@ -91,13 +91,13 @@
    "name": "Berkshire Hathaway Inc. New",
    "qty": 17.299388262,
    "avg_entry": 578.68,
-   "price": 578.565,
-   "value": 10008.82,
-   "pl": -1.99,
-   "pl_pct": -0.02,
-   "weight": 10.01,
-   "target_weight": 10.01,
-   "discount": 34.1,
+   "price": 576.5,
+   "value": 9973.1,
+   "pl": -37.71,
+   "pl_pct": -0.38,
+   "weight": 9.85,
+   "target_weight": 9.26,
+   "discount": 34.7,
    "fair_value": 882.43,
    "status": "pick"
   },
@@ -106,14 +106,14 @@
    "name": "Allstate Corporation (The)",
    "qty": 36.615025906,
    "avg_entry": 270.2,
-   "price": 270.065,
-   "value": 9888.44,
-   "pl": -4.94,
-   "pl_pct": -0.05,
-   "weight": 9.89,
-   "target_weight": 9.89,
-   "discount": 33.7,
-   "fair_value": 403.59,
+   "price": 266.73,
+   "value": 9766.33,
+   "pl": -127.05,
+   "pl_pct": -1.28,
+   "weight": 9.65,
+   "target_weight": 8.94,
+   "discount": 33.5,
+   "fair_value": 403.15,
    "status": "pick"
   }
  ],
@@ -177,6 +177,16 @@
    "price": 23.149248,
    "amount": 13592.39,
    "reason": "New pick: bought"
+  },
+  {
+   "time": "2026-12-07T15:38:07.103431+00:00",
+   "symbol": "PYPL",
+   "name": "PayPal Holdings, Inc.",
+   "side": "buy",
+   "qty": 217.634612105,
+   "price": 58.67812,
+   "amount": 12770.39,
+   "reason": "New pick: bought"
   }
  ],
  "history": [
@@ -186,73 +196,21 @@
    "spy": null
   },
   {
-   "date": "2026-12-07",
-   "equity": 99939.8,
-   "spy": 100000.0
+   "date": "2026-12-08",
+   "equity": 99482.38,
+   "spy": 100446.51
+  },
+  {
+   "date": "2026-12-09",
+   "equity": 101204.89,
+   "spy": 100446.51
   }
  ],
  "last_run": {
-  "time": "2026-12-07T15:37:58.347623Z",
-  "market_open": true,
-  "actions": [
-   {
-    "symbol": "CMCSA",
-    "side": "buy",
-    "amount": 19962.92,
-    "all": false,
-    "reason": "New pick: bought",
-    "status": "submitted"
-   },
-   {
-    "symbol": "ADBE",
-    "side": "buy",
-    "amount": 15236.4,
-    "all": false,
-    "reason": "New pick: bought",
-    "status": "submitted"
-   },
-   {
-    "symbol": "T",
-    "side": "buy",
-    "amount": 13592.4,
-    "all": false,
-    "reason": "New pick: bought",
-    "status": "submitted"
-   },
-   {
-    "symbol": "CI",
-    "side": "buy",
-    "amount": 13533.68,
-    "all": false,
-    "reason": "New pick: bought",
-    "status": "submitted"
-   },
-   {
-    "symbol": "PYPL",
-    "side": "buy",
-    "amount": 12770.4,
-    "all": false,
-    "reason": "New pick: bought",
-    "status": "submitted"
-   },
-   {
-    "symbol": "BRK-B",
-    "side": "buy",
-    "amount": 10010.82,
-    "all": false,
-    "reason": "New pick: bought",
-    "status": "submitted"
-   },
-   {
-    "symbol": "ALL",
-    "side": "buy",
-    "amount": 9893.39,
-    "all": false,
-    "reason": "New pick: bought",
-    "status": "submitted"
-   }
-  ],
-  "note": "Placed 7 orders."
+  "time": "2026-12-09T01:24:29.215480Z",
+  "market_open": false,
+  "actions": [],
+  "note": "The US market was closed, so the bot didn't trade."
  },
  "rules": {
   "sell_mos": 0.1,
