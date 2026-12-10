@@ -21,8 +21,8 @@
   --ochre: #8f5c10;      /* warnings */
   --ochre-soft: #f4e9d2;
   --rust: #9c3d2e;       /* overpriced */
-  --blue: #2f5f9e;       /* chart: S&P 500 */
-  --amber: #c27c0e;      /* chart: VWCE */
+  --plum: #9b3b7a;       /* chart: S&P 500 */
+  --amber: #b87400;      /* chart: VWCE */
 
   --serif: "Old Standard TT", "Iowan Old Style", Georgia, serif;
   --sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
@@ -1243,13 +1243,13 @@ tr.detail-row > td {
 
 .c-base { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 4; opacity: 0.45; vector-effect: non-scaling-stroke; }
 .c-bot { fill: none; stroke: var(--green); stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.c-spy { fill: none; stroke: var(--blue); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.c-spy { fill: none; stroke: var(--plum); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .c-vwce { fill: none; stroke: var(--amber); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .c-dot { fill: var(--green); stroke: var(--sheet); stroke-width: 2; vector-effect: non-scaling-stroke; }
 
-.k-bot { width: 22px; height: 0; border-top: 2.5px solid var(--green); }
-.k-spy { width: 22px; height: 0; border-top: 2px solid var(--blue); }
-.k-vwce { width: 22px; height: 0; border-top: 2px solid var(--amber); }
+.k-bot { width: 24px; height: 4px; border-radius: 2px; background: var(--green); }
+.k-spy { width: 24px; height: 4px; border-radius: 2px; background: var(--plum); }
+.k-vwce { width: 24px; height: 4px; border-radius: 2px; background: var(--amber); }
 .k-base { width: 22px; height: 0; border-top: 1px dotted var(--ink); opacity: 0.6; }
 
 .curve-axis {
