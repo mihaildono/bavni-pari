@@ -50,6 +50,7 @@
                 <figcaption class="gap-key">
                     <span><i class="k-bot"></i>The bot's account</span>
                     <span><i class="k-spy"></i>The same money in the S&amp;P 500</span>
+                    <span><i class="k-vwce"></i>The same money in VWCE (all-world)</span>
                 </figcaption>
                 <svg id="curve-svg" role="img" aria-labelledby="curve-desc" preserveAspectRatio="none"></svg>
                 <p class="sr" id="curve-desc"></p>
@@ -156,11 +157,12 @@
             }
             const up = a.pl >= 0;
             h.textContent = `The bot has ${usd(a.equity, 0)}, ${up ? 'up' : 'down'} ${Math.abs(a.pl_pct).toFixed(1)}% since it started on ${day(a.start_date)}.`;
-            const spy = a.spy_pl_pct;
-            lede.innerHTML = spy == null
-                ? `It started with ${usd(a.start_equity, 0)} of paper money.`
-                : `The same ${usd(a.start_equity, 0)} in the S&amp;P 500 would be ${spy >= 0 ? 'up' : 'down'} ${Math.abs(spy).toFixed(1)}%, so the bot is ` +
-                (Math.abs(a.pl_pct - spy) < 0.05 ? 'level with the index.' : `${Math.abs(a.pl_pct - spy).toFixed(1)} points ${a.pl_pct > spy ? 'ahead of' : 'behind'} the index.`);
+            const vs = (name, b) => `the same ${usd(a.start_equity, 0)} in ${name} would be ${b >= 0 ? 'up' : 'down'} ${Math.abs(b).toFixed(1)}%, so the bot is ` +
+                (Math.abs(a.pl_pct - b) < 0.05 ? 'level with it.' : `${Math.abs(a.pl_pct - b).toFixed(1)} points ${a.pl_pct > b ? 'ahead' : 'behind'}.`);
+            const cmp = [['the S&amp;P 500', a.spy_pl_pct], ['VWCE (the all-world fund)', a.vwce_pl_pct]].filter(([, b]) => b != null);
+            lede.innerHTML = cmp.length
+                ? cmp.map(([n, b]) => { const t = vs(n, b); return t[0].toUpperCase() + t.slice(1); }).join(' ')
+                : `It started with ${usd(a.start_equity, 0)} of paper money.`;
 
             const invested = a.equity - a.cash;
             const tally = document.getElementById('tally');
@@ -178,7 +180,7 @@
             const H = P.history.filter(p => p.equity);
             if (!P.account.start_date || H.length < 2) return;
             const W = 1000, HT = 220, pad = 8;
-            const vals = H.flatMap(p => [p.equity, p.spy].filter(v => v != null));
+            const vals = H.flatMap(p => [p.equity, p.spy, p.vwce].filter(v => v != null));
             let lo = Math.min(...vals, P.account.start_equity), hi = Math.max(...vals, P.account.start_equity);
             const span = Math.max(hi - lo, P.account.start_equity * 0.01);
             lo -= span * 0.12; hi += span * 0.12;
@@ -191,6 +193,7 @@
             svg.innerHTML = `
                 <line class="c-base" x1="0" x2="${W}" y1="${base}" y2="${base}" />
                 ${H.some(p => p.spy != null) ? `<polyline class="c-spy" points="${line('spy')}" />` : ''}
+                ${H.some(p => p.vwce != null) ? `<polyline class="c-vwce" points="${line('vwce')}" />` : ''}
                 <polyline class="c-bot" points="${line('equity')}" />
                 <circle class="c-dot" cx="${x(H.length - 1)}" cy="${y(H[H.length - 1].equity)}" r="5" />`;
             document.getElementById('curve-desc').textContent =

@@ -1242,10 +1242,12 @@ tr.detail-row > td {
 .c-base { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 4; opacity: 0.45; vector-effect: non-scaling-stroke; }
 .c-bot { fill: none; stroke: var(--green); stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .c-spy { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 6 5; opacity: 0.7; vector-effect: non-scaling-stroke; }
+.c-vwce { fill: none; stroke: var(--ochre); stroke-width: 1.75; stroke-dasharray: 1.5 4; stroke-linecap: round; opacity: 0.85; vector-effect: non-scaling-stroke; }
 .c-dot { fill: var(--green); stroke: var(--sheet); stroke-width: 2; vector-effect: non-scaling-stroke; }
 
 .k-bot { width: 22px; height: 0; border-top: 2.5px solid var(--green); }
 .k-spy { width: 22px; height: 0; border-top: 1.5px dashed var(--ink-2); }
+.k-vwce { width: 22px; height: 0; border-top: 2px dotted var(--ochre); }
 
 .curve-axis {
   display: flex;

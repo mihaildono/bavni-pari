@@ -35,6 +35,7 @@ import os
 import secrets
 import sys
 import time
+from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "site", "data")
@@ -62,6 +63,7 @@ CASH_BUFFER = 0.05       # always kept in cash
 REBALANCE_BAND = 0.25    # resize a pick only when it's this far from target
 MIN_ORDER = 50.0         # dollars; skip smaller orders
 SIM_EQUITY = 100_000.0
+NY = ZoneInfo("America/New_York")   # trading days are New York dates
 
 REASONS = {               # client_order_id code → plain words for the page
     "new": "New pick: bought",
@@ -268,14 +270,52 @@ def reason_of(order):
     return "Sold the whole position" if side == "sell" else "Bought"
 
 
-def spy_closes(start):
+def closes(ticker, start):
+    """{date: close} from yfinance; today's entry is the live price while the market is open."""
     try:
         import yfinance as yf
-        hist = yf.Ticker("SPY").history(start=start.isoformat(), auto_adjust=True)
-        return {d.date().isoformat(): float(c) for d, c in hist["Close"].items()}
+        hist = yf.Ticker(ticker).history(start=start.isoformat(), auto_adjust=True)
+        return {d.date().isoformat(): float(c) for d, c in hist["Close"].items() if c == c}
     except Exception as e:
-        print(f"  (no SPY benchmark: {e})", file=sys.stderr)
+        print(f"  (no {ticker} benchmark: {e})", file=sys.stderr)
         return {}
+
+
+def as_of(series, day):
+    """Latest value on or before `day` (markets close on different days), else None."""
+    days = [d for d in series if d <= day]
+    return series[max(days)] if days else None
+
+
+def price_at(ticker, when):
+    """Price in the hourly bar holding `when` (a UTC datetime), else None."""
+    try:
+        import yfinance as yf
+        d = when.date()
+        hist = yf.Ticker(ticker).history(start=d.isoformat(), end=(d + dt.timedelta(days=1)).isoformat(),
+                                         interval="1h", auto_adjust=True)
+        bars = [(t, float(c)) for t, c in hist["Close"].items() if t <= when and c == c]
+        return bars[-1][1] if bars else None
+    except Exception as e:
+        print(f"  (no {ticker} price at {when}: {e})", file=sys.stderr)
+        return None
+
+
+def benchmarks(start, first_trade):
+    """
+    {key: (base, {date: close})} in USD: base is the price when the bot made its first trade, so
+    both start from the same moment. VWCE trades in EUR on Xetra: converted at EUR/USD.
+    """
+    out = {}
+    spy = closes("SPY", start)
+    if spy:
+        out["spy"] = (price_at("SPY", first_trade), spy)
+    vwce, eurusd = closes("VWCE.DE", start), closes("EURUSD=X", start)
+    if vwce and eurusd:
+        v, fx = price_at("VWCE.DE", first_trade), price_at("EURUSD=X", first_trade)
+        out["vwce"] = (v * fx if v and fx else None,
+                       {d: c * r for d, c in vwce.items() if (r := as_of(eurusd, d))})
+    return out
 
 
 def status_of(r):
@@ -315,7 +355,8 @@ def snapshot(tc, scan, weights, last_run):
     history = []
     try:
         ph = tc.get_portfolio_history(GetPortfolioHistoryRequest(period="1A", timeframe="1D"))
-        points = [(dt.datetime.fromtimestamp(ts, dt.UTC).date(), float(eq))
+        # Alpaca stamps a day's close at 20:00 New York time (01:00 UTC the next day)
+        points = [(dt.datetime.fromtimestamp(ts, NY).date(), float(eq))
                   for ts, eq in zip(ph.timestamp, ph.equity) if eq]
         # Start from the last close before the first trade: that's the money the bot started with
         before = [p for p in points if p[0] < start_date]
@@ -323,20 +364,21 @@ def snapshot(tc, scan, weights, last_run):
         history = [{"date": d.isoformat(), "equity": round(eq, 2)} for d, eq in points if d >= first]
     except Exception as e:
         print(f"  (no portfolio history: {e})", file=sys.stderr)
-    today = dt.datetime.now(dt.UTC).date().isoformat()
-    if not history or history[-1]["date"] != today:
+    today = dt.datetime.now(NY).date().isoformat()
+    if history and history[-1]["date"] == today:
+        history[-1]["equity"] = round(equity, 2)     # live value, not an earlier stamp
+    else:
         history.append({"date": today, "equity": round(equity, 2)})
 
     start_equity = history[0]["equity"] if trades else equity
-    spy = spy_closes(start_date - dt.timedelta(days=5)) if trades else {}
-    if spy:
-        days = sorted(spy)
-        base_day = next((d for d in days if d >= history[0]["date"]), days[-1])
-        base = spy[base_day]
-        last = None
+    # Each index bought with the same starting money at the moment of the bot's first trade
+    first = dt.datetime.fromisoformat(trades[0]["time"]) if trades else None
+    bench = benchmarks(start_date - dt.timedelta(days=7), first) if trades else {}
+    for key, (base, series) in bench.items():
+        base = base or as_of(series, start_date.isoformat())
         for h in history:
-            last = spy.get(h["date"], last)
-            h["spy"] = round(start_equity * last / base, 2) if last else None
+            v = as_of(series, h["date"]) if h["date"] >= start_date.isoformat() else None
+            h[key] = round(start_equity * v / base, 2) if v and base else start_equity
 
     positions = []
     for sym, h in sorted(holdings_of(tc).items(), key=lambda kv: -kv[1]["value"]):
@@ -359,8 +401,8 @@ def snapshot(tc, scan, weights, last_run):
             "start_equity": round(start_equity, 2), "start_date": start_date.isoformat() if trades else None,
             "pl": round(equity - start_equity, 2),
             "pl_pct": round((equity / start_equity - 1) * 100, 2) if start_equity else 0,
-            "spy_pl_pct": round((history[-1]["spy"] / start_equity - 1) * 100, 2)
-            if history and history[-1].get("spy") else None,
+            **{f"{k}_pl_pct": round((history[-1][k] / start_equity - 1) * 100, 2)
+               if history and history[-1].get(k) else None for k in ("spy", "vwce")},
         },
         "positions": positions,
         "trades": trades[-300:],
