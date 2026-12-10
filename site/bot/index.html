@@ -195,8 +195,7 @@
                 <line class="c-base" x1="0" x2="${W}" y1="${base}" y2="${base}" />
                 ${H.some(p => p.spy != null) ? `<polyline class="c-spy" points="${line('spy')}" />` : ''}
                 ${H.some(p => p.vwce != null) ? `<polyline class="c-vwce" points="${line('vwce')}" />` : ''}
-                <polyline class="c-bot" points="${line('equity')}" />
-                <circle class="c-dot" cx="${x(H.length - 1)}" cy="${y(H[H.length - 1].equity)}" r="5" />`;
+                <polyline class="c-bot" points="${line('equity')}" />`;
             document.getElementById('curve-desc').textContent =
                 `Account value from ${usd(H[0].equity, 0)} on ${day(H[0].date)} to ${usd(H[H.length - 1].equity, 0)} on ${day(H[H.length - 1].date)}.`;
             document.getElementById('curve-axis').innerHTML =

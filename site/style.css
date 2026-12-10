@@ -1245,7 +1245,6 @@ tr.detail-row > td {
 .c-bot { fill: none; stroke: var(--green); stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .c-spy { fill: none; stroke: var(--plum); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .c-vwce { fill: none; stroke: var(--amber); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.c-dot { fill: var(--green); stroke: var(--sheet); stroke-width: 2; vector-effect: non-scaling-stroke; }
 
 .k-bot { width: 24px; height: 4px; border-radius: 2px; background: var(--green); }
 .k-spy { width: 24px; height: 4px; border-radius: 2px; background: var(--plum); }
