@@ -9,6 +9,7 @@
     "scan:quick": ".venv/bin/python screener/undervalued_stocks.py --quick --output site/data/daily.json",
     "bot:plan": ".venv/bin/python trader/trade.py --simulate",
     "bot:check": ".venv/bin/python trader/trade.py --snapshot-only",
-    "bot": ".venv/bin/python trader/trade.py"
+    "bot": ".venv/bin/python trader/trade.py",
+    "backtest": ".venv/bin/python backtest/backtest.py"
   }
 }

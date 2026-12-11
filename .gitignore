@@ -7,3 +7,7 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+# Backtest: downloaded data and results
+backtest/.cache/
+backtest/results/

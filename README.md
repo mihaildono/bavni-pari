@@ -28,6 +28,7 @@ All details are on the page itself and in `screener/undervalued_stocks.py`.
 | `.github/workflows/deploy.yml` | Pages deploy, shared by the scan and the bot |
 | `.github/workflows/retry-failed.yml` | Hourly re-run of failed workflow runs |
 | `trader/trade.py` | The bot |
+| `backtest/` | The backtest: replays the bot over any past period (see below) |
 
 ## Automation
 
@@ -43,15 +44,19 @@ The page uses `daily.json` when it's newer than `weekly.json`.
 
 A scan aborts without writing anything if fewer than 85% of tickers return data, e.g. when Yahoo is rate-limiting. The retry job then tries again later. Pages deploys are attempted three times in the same run before the run fails.
 
+A stock with no trade for more than 7 days is skipped as delisted or suspended, so it is never scored at a stale price. Share counts include every share class (Yahoo's `impliedSharesOutstanding`): `sharesOutstanding` counts only one class for companies like GOOGL, BRK-B, META and V, which inflated their fair value per share.
+
 Run a scan by hand from **Actions → Scan & deploy → Run workflow**, choosing full, quick or none.
 
 ## The bot
 
 `trader/trade.py` trades a paper (demo) [Alpaca](https://alpaca.markets/) account from the latest scan. It also writes `site/data/portfolio.json`, which the **The bot** page (`site/bot/`) shows.
 
-- **Buys** the "undervalued and safe" stocks, sized in proportion to their discount. No stock gets more than 20% of the account, and 5% always stays in cash.
+- **Buys** the "undervalued and safe" stocks, the same amount in each (`WEIGHTING`). No stock gets more than 20% of the account, and 5% always stays in cash. In backtests, sizing by discount did no better: the deepest discounts are often the shakiest estimates.
 - **Holds** a stock while its discount is 10–30% and it still passes the safety checks. It isn't topped up.
-- **Sells all of a stock** when its discount drops below 10%, it fails a safety check, or it leaves the screen.
+- **Sells all of a stock** when its discount drops below 10%, it clearly fails a safety check, or it leaves the screen.
+- **Never sells a stock it owns just because the price fell.** The falling-knife check only blocks new buys: in backtests, selling after big falls meant selling near the bottom (March 2020).
+- **Gives owned stocks slack** on the other safety checks (`HOLD_LIMITS` in `trader/trade.py`: e.g. F-score 4/9 instead of 5/9). This stops a stock that sits on a limit being sold and bought back day after day. Missing data, or a ticker the scan couldn't fetch that day, never triggers a sale.
 - **Resizes** a pick only when it drifts more than 25% from its target.
 - **Runs** Mon–Fri at 15:30 UTC (`.github/workflows/trade.yml`). It sells first, then buys. When the market is closed it only updates the page.
 - **Refuses live keys:** it only accepts keys starting with `PK` (paper).
@@ -84,6 +89,27 @@ npm run bot          # trades for real on the paper account (if the US market is
 ```
 
 `bot:check` and `bot` rewrite `site/data/portfolio.json`. Commit it, or discard it with `git checkout site/data/portfolio.json`, so the next CI update doesn't conflict. CI and local runs trade the same account. That's safe, because the bot only fixes the difference between what it holds and its targets, but don't run both at the same moment.
+
+## Backtest
+
+`backtest/backtest.py` replays the bot over any past period, checking every trading day. It rebuilds each night's scan from the 10-K figures SEC EDGAR had published by that date, at that day's close, then runs the bot's own `plan()` against a simulated $100k account, filled at the next open.
+
+```bash
+npm run backtest -- --start 2021-12-10 --end 2026-12-10              # current rules
+npm run backtest -- --start 2021-12-10 --end 2026-12-10 --rules old  # without the hold slack
+```
+
+Options: `--cash` (default 100000), `--cost` (spread per trade, default 0.0005), `--out`. Downloaded data is cached in `backtest/.cache/` (prices for 20 hours, EDGAR for 7 days). CSVs go to `backtest/results/<start>_<end>/`. Both folders are git-ignored.
+
+| File | What |
+|---|---|
+| `summary.csv` | Bot vs S&P 500 (SPY) vs VWCE: total, yearly and annualised returns in USD and EUR, volatility, worst drop, trade stats |
+| `daily.csv` | Every day: the three account values, cash, positions, picks and holdings |
+| `trades.csv` | Every order with the discount, fair values, safety checks and statements behind it, and the profit on sells |
+| `round_trips.csv` | Each position from first buy to final sell, with its return against SPY over the same days |
+| `scans.csv` | Every stock on every day: price, fair value, discount, tier, failed checks, held or not |
+
+Limits: the stock list is today's, so it leans towards companies that survived. The backtest uses annual 10-K figures, while the live screener also uses Yahoo's latest-quarter numbers; on the same day about 95% of stocks get the same verdict. V and BRK-B report share counts only per class, so they're left out. Companies with finance arms (F, GM, DE, CAT) have part of their debt missing. SEC asks automated clients to identify themselves: set `SEC_USER_AGENT="name email"` in `.env`.
 
 ## One-time GitHub setup
 

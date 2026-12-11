@@ -7,15 +7,23 @@ writes site/data/portfolio.json for the "The bot" page.
 
 Rules
   Buy      Stocks in the "undervalued and safe" group (30%+ discount, all
-           safety checks passed). Money is split in proportion to each
-           stock's discount: deeper discount, bigger position.
+           safety checks passed), the same amount of money in each. (Backtests
+           2019–2026: sizing by discount did no better; the deepest discounts
+           are often the shakiest estimates.)
   Limits   No position above 20% of the account; 5% always stays in cash.
            With few picks the caps leave the rest in cash.
   Hold     A stock bought earlier stays while its discount is 10–30% and it
            still passes the safety checks. It isn't topped up.
+  Slack    A stock it already owns is judged on looser safety limits than a
+           new buy (HOLD_LIMITS), so a stock sitting on a limit isn't sold and
+           bought back day after day. A price fall alone never sells a stock it
+           owns: the falling-knife check only blocks new buys. (Backtests: selling
+           after big falls sold near the bottom, e.g. March 2020.)
+           Missing data never triggers a sale, and neither does a ticker the
+           scan couldn't fetch that day.
   Sell     All of it, when the discount falls below 10% (price has nearly
-           reached fair value), when it fails a safety check, or when it
-           drops out of the screen.
+           reached fair value), when it clearly fails a safety check, or when
+           it drops out of the screen.
   Resize   A pick is only resized when it's more than 25% away from its
            target, so small price moves don't cause trades.
 
@@ -63,6 +71,21 @@ CASH_BUFFER = 0.05       # always kept in cash
 REBALANCE_BAND = 0.25    # resize a pick only when it's this far from target
 MIN_ORDER = 50.0         # dollars; skip smaller orders
 SIM_EQUITY = 100_000.0
+
+# Safety limits for stocks the bot already owns: looser than the screener's limits for a
+# new buy (in brackets), so a stock hovering on a limit isn't sold and re-bought daily.
+HOLD_LIMITS = {
+    "min_return_12m": None,       # (-40%) falling knife: None = a fall alone never sells an owned stock
+    "min_fscore_ratio": 4 / 9,    # (5/9)  Piotroski F-score
+    "max_dilution": -0.03,        # (-2%)  net share issuance a year
+    "min_interest_cover": 2.0,    # (3x)   or ...
+    "max_net_debt_ebitda": 4.0,   # (3x)
+    "min_interest_cover_heavy": 1.5,    # (2x) utilities and REITs
+    "max_net_debt_ebitda_heavy": 7.0,   # (6x)
+}
+HEAVY_DEBT_SECTORS = {"Utilities", "Real Estate"}
+
+WEIGHTING = "equal"      # "equal": the same for each pick · "discount": in proportion to the discount
 NY = ZoneInfo("America/New_York")   # trading days are New York dates
 
 REASONS = {               # client_order_id code → plain words for the page
@@ -102,12 +125,47 @@ def from_alpaca(sym):
     return sym.replace(".", "-")
 
 
+def still_safe(r):
+    """Safe enough to keep a stock the bot already owns (looser than a new buy).
+    Each failed check is re-tested on HOLD_LIMITS; missing data counts as a pass."""
+    if r.get("safe"):
+        return True
+    L = HOLD_LIMITS
+    for c in r.get("checks") or []:
+        if c.get("ok"):
+            continue
+        k = c["check"]
+        if k == "profitable":
+            return False                                   # no slack on losing money
+        if k == "fscore":
+            if r.get("fscore") is not None and r.get("fscore_max") and \
+                    r["fscore"] / r["fscore_max"] < L["min_fscore_ratio"] - 1e-9:
+                return False
+        elif k == "debt":
+            heavy = r.get("sector") in HEAVY_DEBT_SECTORS
+            cov_min = L["min_interest_cover_heavy" if heavy else "min_interest_cover"]
+            nd_max = L["max_net_debt_ebitda_heavy" if heavy else "max_net_debt_ebitda"]
+            cov, nd = r.get("interest_coverage"), r.get("net_debt_ebitda")
+            if (cov is not None or nd is not None) and not (
+                    (cov is not None and cov >= cov_min) or (nd is not None and nd <= nd_max)):
+                return False
+        elif k == "dilution":
+            by = r.get("buyback_yield_pct")
+            if by is not None and by / 100 < L["max_dilution"]:
+                return False
+        elif k == "falling":
+            r12 = r.get("return_12m_pct")
+            if L["min_return_12m"] is not None and r12 is not None and r12 / 100 < L["min_return_12m"]:
+                return False
+    return True
+
+
 # ── Sizing ───────────────────────────────────────────────────────────────────
 
 def target_weights(picks, budget):
-    """Weights proportional to discount, each capped at MAX_WEIGHT, summing to ≤ budget."""
+    """Equal weights (or proportional to discount, see WEIGHTING), each capped at MAX_WEIGHT, summing to ≤ budget."""
     weights = {}
-    free = {r["symbol"]: max(r["margin_of_safety"], 0.0) for r in picks}
+    free = {r["symbol"]: (1.0 if WEIGHTING == "equal" else max(r["margin_of_safety"], 0.0)) for r in picks}
     left = budget
     while free and left > 1e-9:
         total = sum(free.values())
@@ -131,13 +189,17 @@ def plan(scan, equity, holdings):
     Returns (actions, targets). Each action: dict(symbol, side, reason, value, all).
     """
     by_sym = {r["symbol"]: r for r in scan["results"]}
+    # Tickers the scan couldn't fetch today (e.g. Yahoo rate-limiting) aren't "gone": keep them
+    glitch = {s["symbol"] for s in scan.get("skipped", []) if str(s.get("reason", "")).startswith("fetch error")}
     actions, hold_value = [], 0.0
 
     for sym, h in holdings.items():
         r = by_sym.get(sym)
-        if r is None:
+        if r is None and sym in glitch:
+            hold_value += h["value"]
+        elif r is None:
             actions.append(dict(symbol=sym, side="sell", reason="gone", value=h["value"], all=True))
-        elif not r["safe"]:
+        elif not still_safe(r):
             actions.append(dict(symbol=sym, side="sell", reason="safety", value=h["value"], all=True))
         elif r["margin_of_safety"] is None or r["margin_of_safety"] < SELL_MOS * 100:
             actions.append(dict(symbol=sym, side="sell", reason="fair", value=h["value"], all=True))
@@ -324,7 +386,7 @@ def status_of(r):
         return "selling"
     if r.get("tier") == 0:
         return "pick"
-    if r.get("safe") and r.get("margin_of_safety") is not None and r["margin_of_safety"] >= SELL_MOS * 100:
+    if still_safe(r) and r.get("margin_of_safety") is not None and r["margin_of_safety"] >= SELL_MOS * 100:
         return "hold"
     return "selling"
 

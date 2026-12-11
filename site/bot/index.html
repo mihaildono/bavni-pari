@@ -206,7 +206,7 @@
         // ── Holdings ────────────────────────────────────────────────────────
         const STATUS = {
             pick: ['Buying', 'ok', 'Still on the undervalued list; the bot keeps it near its target share.'],
-            hold: ['Holding', 'hold', 'No longer cheap enough to buy more, not yet close enough to fair value to sell.'],
+            hold: ['Holding', 'hold', 'Kept but not added to: no longer cheap enough to buy more, or just missing a safety check for new buys. Not yet close enough to fair value to sell.'],
             selling: ['Selling', 'warn', 'Reached fair value, failed a safety check or left the screen. Sold on the next run.'],
         };
 
@@ -277,8 +277,8 @@
             const next = nextRun(new Date(), TRADE_RUN);
             document.getElementById('rules-grid').innerHTML = [
                 ['When it buys', `When a stock joins the undervalued and safe list on the main page: at least ${pct(R.buy_mos)} below fair value and passing all five safety checks. Cheap stocks with a warning are never bought.`],
-                ['How much it buys', `In proportion to the discount, so a stock ${pct(0.6)} below fair value gets about twice the money of one ${pct(0.3)} below. No stock gets more than ${pct(R.max_weight)} of the account, and ${pct(R.cash_buffer)} always stays in cash. With only a few picks the cap leaves the rest in cash rather than betting it all on one or two names.`],
-                ['When it sells', `All of a stock, when its discount falls below ${pct(R.sell_mos)}: the price has nearly reached fair value, which is the point of buying it. It also sells straight away if the company fails a safety check or drops out of the screen.`],
+                ['How much it buys', `The same amount in each pick. Backtests found that giving deeper discounts more money did no better, because the deepest discounts are often the shakiest estimates. No stock gets more than ${pct(R.max_weight)} of the account, and ${pct(R.cash_buffer)} always stays in cash. With only a few picks the cap leaves the rest in cash rather than betting it all on one or two names.`],
+                ['When it sells', `All of a stock, when its discount falls below ${pct(R.sell_mos)}: the price has nearly reached fair value, which is the point of buying it. It also sells if the company clearly fails a safety check or drops out of the screen. A price fall alone never makes it sell a stock it owns: the falling-price check only stops new buys, because in backtests selling after big falls meant selling near the bottom. The other checks get some slack for stocks it owns (for example an F-score of 4/9 instead of 5/9), so a stock sitting right on a limit isn't sold and bought back over and over.`],
                 ['In between', `A stock whose discount sits between ${pct(R.sell_mos)} and ${pct(R.buy_mos)} is held but not topped up. Picks are resized only when they drift more than ${pct(R.rebalance_band)} from their target, so small price moves don't trigger trades.`],
                 ['When it runs', `Once every US trading day, about an hour after the market opens. That's ${new Date(next).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })} your time; the next run is ${dayTime(next)}. It sells first to free up cash, then buys.`],
             ].map(([t, d]) => `<div class="method-col"><h3>${t}</h3><p>${d}</p></div>`).join('');

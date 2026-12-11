@@ -95,7 +95,7 @@ TICKER_UNIVERSE = [
     # Materials
     "LIN","APD","ECL","DD","PPG","SHW","NEM","FCX","NUE","VMC","MLM",
     # Real Estate
-    "PLD","AMT","CCI","EQIX","O","SPG","PSA","EQR","AVB","VTR",
+    "PLD","AMT","CCI","EQIX","O","SPG","PSA","VTR",   # AVB, EQR: delisted Aug 2026
     # Communication
     "VZ","T","CMCSA","DIS","NFLX","CHTR","TMUS","LUMN",
 ]
@@ -124,6 +124,7 @@ EXPECTED_GROWTH_RANGE = (0.0, 0.08)
 MIN_MARKET_CAP = 1e9
 MIN_LISTED_YEARS = 10
 SECTOR_MIN_PEERS = 4   # below this, sector comparisons fall back to the whole universe
+MAX_PRICE_AGE_DAYS = 7  # no trade for longer than this: skipped as delisted / suspended
 
 # Supporting evidence: percentile metrics (used for cell tints) and the business grade
 EVIDENCE = {
@@ -282,6 +283,9 @@ def fetch_market(tk):
 
     momentum = return_12m = None
     hist = tk.history(period="13mo", auto_adjust=True)
+    # Delisted or suspended: Yahoo keeps serving the last price (AVB, EQR after Aug 2026)
+    traded = hist["Close"].dropna() if hist is not None and len(hist) else None
+    last_trade = traded.index[-1].date() if traded is not None and len(traded) else None
     if hist is not None and len(hist) > 230:
         close = hist["Close"]
         start = close[close.index >= close.index[-1] - pd.Timedelta(days=365)].iloc[0]
@@ -307,7 +311,11 @@ def fetch_market(tk):
         "ebitda_ttm": num(info.get("ebitda")),
         "total_debt": num(info.get("totalDebt")) or 0.0,
         "total_cash": num(info.get("totalCash")) or 0.0,
-        "shares": num(info.get("sharesOutstanding")),
+        # sharesOutstanding counts one share class only (GOOGL: class A, half the company);
+        # impliedSharesOutstanding (= market cap / price) counts all of them
+        "shares": num(info.get("impliedSharesOutstanding")) or
+                  (num(info.get("marketCap")) / price if num(info.get("marketCap")) and price else None) or
+                  num(info.get("sharesOutstanding")),
         "pe": num(info.get("trailingPE")) or num(info.get("forwardPE")),
         "pb": num(info.get("priceToBook")),
         "eps": num(info.get("trailingEps")),
@@ -318,6 +326,7 @@ def fetch_market(tk):
         "listed_years": listed_years,
         "momentum": momentum,
         "return_12m": return_12m,
+        "last_trade": last_trade,
     }
 
 
@@ -340,6 +349,9 @@ def analyse_ticker(symbol, fundamentals=None):
         m = retry(lambda: fetch_market(tk))
         if not m["price"] or not m["market_cap"]:
             return None, "no price / market cap (delisted?)"
+        lt = m.get("last_trade")
+        if lt is not None and (datetime.date.today() - lt).days > MAX_PRICE_AGE_DAYS:
+            return None, f"no trades since {lt} (delisted?)"
         if m["market_cap"] < MIN_MARKET_CAP:
             return None, "market cap under $1B"
         if m["listed_years"] is not None and m["listed_years"] < MIN_LISTED_YEARS:
