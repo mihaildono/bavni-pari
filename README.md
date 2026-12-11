@@ -109,6 +109,8 @@ Options: `--cash` (default 100000), `--cost` (spread per trade, default 0.0005),
 | `round_trips.csv` | Each position from first buy to final sell, with its return against SPY over the same days |
 | `scans.csv` | Every stock on every day: price, fair value, discount, tier, failed checks, held or not |
 
+Results, the rule experiments behind the current bot rules, and what they say about the strategy: [`backtest/ANALYSIS.md`](backtest/ANALYSIS.md).
+
 Limits: the stock list is today's, so it leans towards companies that survived. The backtest uses annual 10-K figures, while the live screener also uses Yahoo's latest-quarter numbers; on the same day about 95% of stocks get the same verdict. V and BRK-B report share counts only per class, so they're left out. Companies with finance arms (F, GM, DE, CAT) have part of their debt missing. SEC asks automated clients to identify themselves: set `SEC_USER_AGENT="name email"` in `.env`.
 
 ## One-time GitHub setup
