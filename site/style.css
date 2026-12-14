@@ -144,6 +144,7 @@ h1, h2, h3, h4, h5 {
 .mast-nav {
   display: flex;
   gap: 22px;
+  margin-left: auto;
   font-size: 14.5px;
 }
 
@@ -156,6 +157,43 @@ h1, h2, h3, h4, h5 {
   color: var(--green);
   text-decoration: underline;
 }
+
+/* support: a small stamp ruled like the certificate frame */
+.support {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px 8px;
+  border: 1px solid var(--ink);
+  outline: 1px solid var(--ink);
+  outline-offset: -4px;
+  background: var(--sheet);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1;
+  text-decoration: none;
+  margin-bottom: -6px; /* sit the label on the nav's baseline */
+}
+
+.support svg {
+  width: 13px;
+  height: 13px;
+  fill: var(--green);
+}
+
+.support:hover {
+  background: var(--green);
+  border-color: var(--green);
+  outline-color: var(--sheet);
+  color: var(--sheet);
+}
+
+.support:hover svg { fill: var(--sheet); }
+
+.support:focus-visible { outline-offset: 2px; outline-color: var(--green); }
 
 main {
   max-width: var(--page);
@@ -1172,8 +1210,10 @@ tr.detail-row > td {
 }
 
 @media (max-width: 760px) {
-  .mast { flex-direction: column; align-items: flex-start; gap: 10px; }
-  .mast-nav { gap: 16px; font-size: 14px; }
+  .mast { flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+  .support { order: 2; margin: 0 0 0 auto; }
+  .mast-nav { order: 3; width: 100%; margin-left: 0; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
+  .mast-nav a { white-space: nowrap; }
   .table-wrap { display: none; }
   .cards { display: block; }
   .ev-grid { grid-template-columns: 1fr; }
@@ -1189,6 +1229,8 @@ tr.detail-row > td {
 }
 
 @media (max-width: 480px) {
+  .support { padding: 9px; }
+  .support span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .cert { outline-offset: -5px; }
   .rosette { opacity: 0.1; }
   .gap-fig b { font-size: 19px; }
