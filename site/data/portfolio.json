@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-25T15:30:44.836618Z",
+ "generated_at": "2026-12-25T21:52:39.499787Z",
  "scan_generated_at": "2026-12-25T02:44:14.188915Z",
  "account": {
   "equity": 100681.31,
@@ -439,7 +439,7 @@
   }
  ],
  "last_run": {
-  "time": "2026-12-25T15:30:43.787251Z",
+  "time": "2026-12-25T21:52:38.249608Z",
   "market_open": false,
   "actions": [],
   "note": "The US market was closed, so the bot didn't trade."
