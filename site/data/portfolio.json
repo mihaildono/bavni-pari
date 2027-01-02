@@ -1,6 +1,6 @@
 {
- "generated_at": "2027-01-01T22:37:14.699443Z",
- "scan_generated_at": "2027-01-01T03:05:09.067022Z",
+ "generated_at": "2027-01-02T13:36:42.762635Z",
+ "scan_generated_at": "2027-01-02T13:08:20.574876Z",
  "account": {
   "equity": 99776.64,
   "cash": 4693.46,
@@ -456,14 +456,14 @@
    "vwce": 101649.97
   },
   {
-   "date": "2027-01-01",
+   "date": "2027-01-02",
    "equity": 99776.64,
    "spy": 100427.59,
    "vwce": 101649.97
   }
  ],
  "last_run": {
-  "time": "2027-01-01T22:37:13.681322Z",
+  "time": "2027-01-02T13:36:41.527430Z",
   "market_open": false,
   "actions": [],
   "note": "The US market was closed, so the bot didn't trade."
