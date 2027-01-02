@@ -1,5 +1,5 @@
 {
- "generated_at": "2027-01-01T03:05:09.067022Z",
+ "generated_at": "2027-01-02T02:52:07.313569Z",
  "model_version": 3,
  "run_type": "daily",
  "universe_size": 166,
@@ -1187,7 +1187,7 @@
    "is_financial": false,
    "price": 230.55,
    "market_cap_b": 12.0,
-   "listed_years": 23,
+   "listed_years": 24,
    "tier": 2,
    "valuation": "fair",
    "safe": false,
@@ -4458,36 +4458,36 @@
      "note": "Price crashing (-47% in 12 months)"
     }
    ],
-   "fair_value": 28.68,
+   "fair_value": 28.62,
    "fair_values": [
     {
      "method": "DCF",
-     "value": 28.68
+     "value": 28.62
     },
     {
      "method": "Earnings power",
-     "value": 25.51
+     "value": 25.46
     },
     {
      "method": "Sector multiple",
-     "value": 60.48
+     "value": 60.42
     }
    ],
-   "margin_of_safety": -13.1,
-   "upside_pct": -11.6,
+   "margin_of_safety": -13.3,
+   "upside_pct": -11.8,
    "methods_agree": 1,
    "methods_total": 3,
    "expected_return_pct": 10.2,
    "sector_ev_ebit": 20.2,
    "pe": 18.2,
    "pb": 3.1,
-   "ev_ebitda": 10.8,
-   "earnings_yield_pct": 9.02,
-   "fcf_yield_pct": 7.88,
-   "dcf_margin_pct": -13.1,
+   "ev_ebitda": 10.9,
+   "earnings_yield_pct": 9.0,
+   "fcf_yield_pct": 7.86,
+   "dcf_margin_pct": -13.3,
    "fcf_growth_pct": -5.0,
    "return_on_capital_pct": 13.3,
-   "net_debt_ebitda": 0.59,
+   "net_debt_ebitda": 0.61,
    "interest_coverage": 100.0,
    "fscore": 3,
    "fscore_max": 7,
@@ -8401,7 +8401,7 @@
    "methods_total": 3,
    "expected_return_pct": 6.9,
    "sector_ev_ebit": 20.2,
-   "pe": 22.4,
+   "pe": 22.5,
    "pb": 17.6,
    "ev_ebitda": 15.3,
    "earnings_yield_pct": 5.68,
@@ -8513,7 +8513,7 @@
    "methods_total": 3,
    "expected_return_pct": 7.4,
    "sector_ev_ebit": 29.3,
-   "pe": 24.4,
+   "pe": 24.8,
    "pb": 11.9,
    "ev_ebitda": 20.4,
    "earnings_yield_pct": 2.95,
